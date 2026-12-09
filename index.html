@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#0b0d0f"/>
+<title>Project Nine Clouds</title>
+<meta name="claude:search" content="Project Nine Clouds is a text role-playing game of xianxia cultivation set in Xue Yue Country. Watch a short cinematic prologue, pick a background from a game-style main menu, awaken a random martial spirit at a ceremony, then live a whole life through branching choices: cultivate through the realms, comprehend force, raise your spirit, master manuals, rise through a sect and wake a hidden bloodline, with tactical stance-reading combat and permadeath. Dark ink-and-mountain interface with a Book of Lives. Similar to BitLife or Tale of Immortal, in text."/>
+<meta name="description" content="A text cultivation RPG set in Xue Yue Country. One life. No reloads."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-screen="intro">
+
+<div id="veil"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ======================= INTRO ======================= -->
+<section id="s-intro" class="screen">
+  <button class="skip" id="intro-skip">Skip ›</button>
+  <div class="intro-lines" id="intro-lines"></div>
+  <div class="intro-title" id="intro-title">
+    <div class="glyph">九 霄</div>
+    <h1>Project Nine Clouds</h1>
+    <div class="tap">Touch to begin</div>
+  </div>
+</section>
+
+<!-- ======================= MENU ======================= -->
+<section id="s-menu" class="screen" hidden>
+  <svg class="mountains" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26323a"/><stop offset="1" stop-color="#11171b"/></linearGradient>
+      <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2329"/><stop offset="1" stop-color="#0d1113"/></linearGradient>
+      <linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11171b"/><stop offset="1" stop-color="#0b0d0f"/></linearGradient>
+      <radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e9e2cf" stop-opacity=".9"/><stop offset=".6" stop-color="#e9e2cf" stop-opacity=".15"/><stop offset="1" stop-color="#e9e2cf" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="880" cy="150" r="120" fill="url(#moon)"/>
+    <circle cx="880" cy="150" r="34" fill="#e3dcc8" opacity=".85"/>
+    <path fill="url(#m1)" d="M0 360 L90 300 L160 330 L260 220 L330 280 L420 200 L520 290 L600 240 L700 310 L800 230 L900 300 L1000 250 L1100 320 L1200 280 L1200 600 L0 600Z"/>
+    <g class="mist"><rect x="-200" y="330" width="1600" height="60" fill="#e9e2cf" opacity=".04"/></g>
+    <path fill="url(#m2)" d="M0 430 L120 360 L220 410 L340 330 L460 420 L560 370 L680 440 L800 360 L940 430 L1060 380 L1200 440 L1200 600 L0 600Z"/>
+    <g class="mist m2"><rect x="-200" y="420" width="1600" height="50" fill="#e9e2cf" opacity=".05"/></g>
+    <path fill="url(#m3)" d="M0 510 L160 460 L300 500 L460 450 L640 520 L780 470 L960 515 L1100 480 L1200 505 L1200 600 L0 600Z"/>
+  </svg>
+  <div class="menu-wrap">
+    <div class="menu-head">
+      <div class="glyph">九 霄</div>
+      <h1>Project Nine Clouds</h1>
+      <div class="sub">Xue Yue Country · One life · No reloads</div>
+    </div>
+    <nav class="menu" id="menu" aria-label="Main menu"></nav>
+    <div class="menu-foot">A fan work set in the world of <i>Peerless Martial God</i> · canon confined to chapters 1–99</div>
+  </div>
+</section>
+
+<!-- ======================= PAGES (how to / lives / record / about) ======================= -->
+<section id="s-page" class="screen" hidden>
+  <div class="page">
+    <button class="back-link" id="page-back">‹ Back</button>
+    <div id="page-body"></div>
+  </div>
+</section>
+
+<!-- ======================= BACKGROUND ======================= -->
+<section id="s-bg" class="screen" hidden>
+  <div class="page">
+    <button class="back-link" id="bg-back">‹ Menu</button>
+    <div class="kicker">A new life · one of two</div>
+    <h2 class="page-h">Where does this life begin?</h2>
+    <p class="lede">You choose the circumstances. You do not choose what you are born with. Background shifts the odds; it decides nothing.</p>
+    <div class="bg-list" id="bg-list"></div>
+  </div>
+  <div class="dock">
+    <button class="btn ghost" id="bg-random">Let the world decide</button>
+    <button class="btn prime" id="bg-go" disabled>Accept this life</button>
+  </div>
+</section>
+
+<!-- ======================= GAME ======================= -->
+<section id="s-game" class="screen" hidden>
+  <header class="hud">
+    <button class="hud-menu" id="hud-menu" aria-label="Menu">☰</button>
+    <div class="hud-main">
+      <div class="hud-where" id="hud-where"></div>
+      <div class="hud-when" id="hud-when"></div>
+    </div>
+    <div class="hud-realm" id="hud-realm"></div>
+  </header>
+  <div class="game-body">
+    <main class="story" id="story">
+      <div class="scene" id="scene"></div>
+      <div class="choices" id="choices"></div>
+    </main>
+    <aside class="panel" id="panel">
+      <div class="ptabs" id="ptabs">
+        <button data-p="path" class="on">Path</button><button data-p="self">Self</button><button data-p="people">People</button><button data-p="world">World</button>
+      </div>
+      <div class="pbody" id="pbody"></div>
+    </aside>
+  </div>
+  <nav class="tabbar" id="tabbar">
+    <button data-t="story" class="on"><span>文</span>Story</button>
+    <button data-t="path"><span>道</span>Path</button>
+    <button data-t="self"><span>身</span>Self</button>
+    <button data-t="people"><span>人</span>People</button>
+    <button data-t="world"><span>世</span>World</button>
+  </nav>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-card">
+      <h3>Paused</h3>
+      <button class="btn" id="sh-resume">Resume</button>
+      <button class="btn" id="sh-record">Save code</button>
+      <button class="btn" id="sh-menu">Main menu</button>
+      <button class="btn danger" id="sh-abandon">Abandon this life</button>
+    </div>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/events.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
