@@ -247,3 +247,18 @@ body[data-tab]:not([data-tab="story"]) .ptabs{display:none}
 .sheet-card h3{font-size:28px;margin-bottom:8px;text-align:center}
 .menu-wrap::before{content:"";position:absolute;inset:-40px -60px;background:radial-gradient(ellipse at 30% 55%,rgba(11,13,15,.78) 0%,rgba(11,13,15,.35) 55%,transparent 75%);z-index:-1;pointer-events:none}
 .mi .mt{text-shadow:0 1px 12px rgba(0,0,0,.7)}
+
+.line-pick{display:none;margin-top:12px;gap:8px}
+.bg-card.sel .line-pick{display:flex}
+.line-pick span{flex:1;text-align:center;font-family:var(--sans);font-size:12px;padding:8px 6px;border:1px solid var(--line2);color:var(--ink2)}
+.line-pick span.on{border-color:var(--jade);color:var(--jade);background:#12201b}
+.line-pick small{display:block;font-size:10.5px;color:var(--ink3);margin-top:2px}
+.canon-mark{font-family:var(--sans);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-left:8px;vertical-align:middle}
+.steps{display:flex;gap:6px;margin:0 0 14px}
+.steps i{flex:1;height:2px;background:var(--line2)}
+.steps i.on{background:var(--jade)}
+.erow{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;padding:5px 0;border-bottom:1px solid #1d2328}
+.erow b{font-weight:400;color:var(--ink)}
+.erow small{color:var(--ink3);font-family:var(--sans);font-size:11px}
+.erow .bar{flex-basis:100%;height:2px;margin:4px 0 0}
+.erow{flex-wrap:wrap}

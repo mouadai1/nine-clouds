@@ -37,7 +37,8 @@ NC.startFight = function(st, foe, ctx){
 NC.readChance = function(st){
   const a = st.attrs;
   let c = 0.5 + (a.per-10)*0.035 + Math.min(0.2, st.combatExp*0.01);
-  if(st.spirit.id === 'arrow' || st.spirit.id === 'wolf') c += 0.08;
+  if(['bow','eagle'].includes(st.spirit.id)) c += 0.08;
+  if(st.hidden.latent === 'quiet_soul') c += 0.04;
   return NC.clamp(c, 0.25, 0.95);
 };
 
@@ -92,10 +93,19 @@ NC.movesFor = function(st){
   mv.push({id:'heavy',  t:'Heavy blow', d:'Hits hard. Punished by a guard.'});
   mv.push({id:'guard',  t:'Guard', d:'Take far less. Counter a quick attack.'});
   mv.push({id:'evade',  t:'Evade', d:'Step out of the line entirely, if fast enough.'});
-  if(st.dao.tier >= 2) mv.push({id:'force', t:NC.force(st).n, d:'Force strike · 25 Qi · cuts through guards', off: f.qi < 25});
-  if(st.spiritStage >= 2 && !f.spiritUsed){ const ab = NC.SPIRIT_ABILITY[st.spirit.id]; mv.push({id:'spirit', t:ab.n, d:'Spirit ability · once per fight · '+ab.d}); }
-  const tech = NC.bestTech(st, 'strike');
-  if(tech) mv.push({id:'tech', t:tech.t.n, d:'Technique · '+tech.t.cost+' Qi', off: f.qi < tech.t.cost, techId:tech.id});
+  const be = NC.bestEnergy(st);
+  if(be && be.e.stage >= 2) mv.push({id:'force', t:NC.ENERGIES[be.id].n + (be.e.intent ? ' Intent ' + be.e.intent : ' Force'), d:'Force strike · 25 Qi · cuts through guards', off: f.qi < 25});
+  if(NC.spiritAbilityReady(st) && !f.spiritUsed){ const ab = NC.SPIRIT_ABILITY[st.spirit.shownAs || st.spirit.id]; mv.push({id:'spirit', t:ab.n, d:'Spirit · once per fight · '+NC.FX_DESC[ab.fx]}); }
+  if(st.spirit2 && st.spirit2.known && NC.spiritStage(st) >= 2 && !f.spirit2Used){ const ab = NC.SPIRIT_ABILITY[st.spirit2.id]; mv.push({id:'spirit2', t:ab.n, d:'Twin spirit · once per fight · '+NC.FX_DESC[ab.fx]}); }
+  NC.techList(st).filter(x => x.t.kind === 'strike').sort((a,b) => NC.techPower(st,b.id) - NC.techPower(st,a.id)).slice(0,3).forEach(x => {
+    const T = x.t, fr = NC.formsReached(st, x.id);
+    let d = T.cost + ' Qi · ' + T.formName + ' ' + fr + '/' + T.forms;
+    if(T.fx === 'waves' && f.lastTech === x.id) d += ' · wave ' + Math.min(fr, f.chain+1);
+    if(T.fx === 'desolation' && f.lastTech === x.id) d += ' · strike ' + (f.chain+1) + ' of 8';
+    if(T.fx === 'nirvana' && f.lastTech === x.id) d += ' · strike ' + (f.chain+1) + ' of 3';
+    if(NC.compat(st, x.id) < 1) d += ' · unsuited (25%)';
+    mv.push({id:'tech:' + x.id, t:T.n, d, off: f.qi < T.cost});
+  });
   mv.push({id:'flee', t:'Flee', d:'Run. A failed attempt costs you.', risky:true});
   if(!f.foe.lethal && !f.foe.beast) mv.push({id:'yield', t:'Yield', d:'Concede. You walk away hurt, and smaller.'});
   return mv;
@@ -111,6 +121,7 @@ NC.combatTurn = function(st, move){
   const deal = m => Math.max(0, Math.round(base * Math.pow(ratio, 0.9) * m * (0.85 + NC.rnd()*0.3)));
   const take = m => Math.max(0, Math.round(base * Math.pow(1/ratio, 0.9) * m * (0.85 + NC.rnd()*0.3)));
   const I = f.intent;
+  if(!move.startsWith('tech:')) f.lastTech = null;
   const foeHit = {press:1.0, gather:0, guard:0, release:2.3, reeling:0}[I];
   let dealt = 0, taken = 0;
 
@@ -121,7 +132,7 @@ NC.combatTurn = function(st, move){
   }
   if(move === 'flee'){
     let c = 0.35 + (a.spd - 10)*0.04 + (ratio - 1)*0.25;
-    const mvT = NC.bestTech(st,'move'); if(mvT) c += 0.12 * mvT.t.pow;
+    const mvT = NC.bestTech(st,'move'); if(mvT) c += 0.12 * mvT.t.pow + (mvT.t.fx === 'feather' ? 0.12 : 0);
     if(I === 'gather' || I === 'guard') c += 0.15;
     c = NC.clamp(c, 0.08, 0.9);
     if(NC.rnd() < c){ f.over = 'fled'; lines.push('You break away and do not stop running until your lungs give out.'); return lines; }
@@ -134,13 +145,14 @@ NC.combatTurn = function(st, move){
     else { dealt = deal(1.0); taken = take(foeHit); lines.push('You trade blows. You deal ' + dealt + ', take ' + taken + '.'); }
   }
   else if(move === 'heavy'){
+    const hh = NC.hasFx(st,'heavyhand') ? 1.2 : 1;
     if(I === 'guard'){ dealt = deal(0.3); taken = take(0.9); lines.push('You commit everything and the guard was waiting for it. You deal ' + dealt + ', and eat the counter: ' + taken + '.'); }
-    else if(I === 'release'){ dealt = deal(1.8); taken = take(foeHit); lines.push('Two heavy blows meet. You deal ' + dealt + '. You take ' + taken + '.'); }
-    else { dealt = deal(1.8); taken = take(foeHit); lines.push('Your heavy blow lands clean: ' + dealt + '.' + (taken ? ' You take ' + taken + ' in return.' : '')); }
+    else if(I === 'release'){ dealt = deal(1.8*hh); taken = take(foeHit); lines.push('Two heavy blows meet. You deal ' + dealt + '. You take ' + taken + '.'); }
+    else { dealt = deal(1.8*hh); taken = take(foeHit); lines.push('Your heavy blow lands clean: ' + dealt + '.' + (taken ? ' You take ' + taken + ' in return.' : '')); }
   }
   else if(move === 'guard'){
     const g = NC.bestTech(st,'guard');
-    const red = g ? 0.35 / g.t.pow : 0.35;
+    const red = g ? 0.35 / (g.t.pow * (1 + NC.formsReached(st,g.id)*0.04)) : (NC.techList(st).some(x => x.id === 'nine_heavy_waves') ? 0.3 : 0.35);   // Nine Heavy Waves also defends (canon)
     taken = take(foeHit * red);
     if(I === 'press'){ dealt = deal(0.6); lines.push('You catch the attack and answer it. You deal ' + dealt + ', take ' + taken + '.'); }
     else if(I === 'release'){ lines.push('You brace and the blow arrives like a wall. Your guard holds — mostly. ' + taken + ' damage.'); }
@@ -148,7 +160,7 @@ NC.combatTurn = function(st, move){
   }
   else if(move === 'evade'){
     let c = 0.32 + (a.spd - 10)*0.035 + (ratio-1)*0.2;
-    const mvT = NC.bestTech(st,'move'); if(mvT) c += 0.14*mvT.t.pow;
+    const mvT = NC.bestTech(st,'move'); if(mvT) c += 0.14*mvT.t.pow + (['evade','feather','purity'].includes(mvT.t.fx) ? 0.06 : 0);
     if(I === 'release') c -= 0.05;
     c = NC.clamp(c, 0.08, 0.88);
     if(foeHit === 0){ lines.push('You step aside from nothing. ' + (I==='gather' ? 'The gathering continues.' : 'Wasted motion.')); }
@@ -157,16 +169,19 @@ NC.combatTurn = function(st, move){
   }
   else if(move === 'force'){
     f.qi -= 25;
-    const m = 1.6 * (1 + 0.25*(st.dao.tier-2));
+    const be = NC.bestEnergy(st);
+    const m = 1.5 * (1 + 0.18*be.e.intent + (be.e.stage >= 3 ? 0.15 : 0));
     dealt = deal(I === 'guard' ? m*0.85 : m);
     taken = (I === 'gather') ? 0 : take(foeHit*0.8);
     if(I === 'gather') f.charged = false;
-    lines.push('You call the ' + NC.force(st).n + '. The air itself takes a side: ' + dealt + '.' + (taken ? ' You take ' + taken + '.' : ''));
-    NC.gainInsight(st, 1.5);
+    lines.push('You call the force of ' + NC.ENERGIES[be.id].n.toLowerCase() + '. The air itself takes a side: ' + dealt + '.' + (taken ? ' You take ' + taken + '.' : ''));
+    NC.gainEnergy(st, be.id, 1.5);
   }
-  else if(move === 'spirit'){
-    f.spiritUsed = true;
-    const ab = NC.SPIRIT_ABILITY[st.spirit.id], sm = 1 + 0.2*(st.spiritStage-2);
+  else if(move === 'spirit' || move === 'spirit2'){
+    const two = move === 'spirit2';
+    if(two) f.spirit2Used = true; else f.spiritUsed = true;
+    const ab = NC.SPIRIT_ABILITY[two ? st.spirit2.id : (st.spirit.shownAs || st.spirit.id)];
+    const sm = (1 + 0.2*Math.max(0, NC.spiritStage(st)-1) + st.spiritMastery/250) * (st.spirit.blood && !two ? 1.1 + 0.1*st.blood.strength : 1);
     switch(ab.fx){
       case 'pierce': dealt = deal(1.5*sm); taken = take(foeHit*0.6); lines.push(ab.n + ' passes straight through. ' + dealt + '.'); break;
       case 'heavy':  dealt = deal(2.0*sm); taken = take(foeHit*0.7); if(I==='gather') f.charged=false; lines.push(ab.n + ' — no wind-up, no warning. ' + dealt + '.'); break;
@@ -178,42 +193,50 @@ NC.combatTurn = function(st, move){
       case 'read':   f.readAll = 3; dealt = deal(0.6); lines.push(ab.n + '. For a while, every stance is an open book.'); break;
       case 'flee':   f.over = 'fled'; lines.push(ab.n + '. You are simply no longer there.'); return lines;
       case 'drain':  dealt = deal(1.0*sm); f.hp = Math.min(f.maxHp, f.hp + dealt); lines.push(ab.n + ' drinks from them and gives it to you: ' + dealt + '.'); break;
-      default:
-        if(st.spiritStage >= 4 || NC.chance(0.15)){ dealt = deal(3.2); lines.push('The hollow spirit opens. Something comes out of it that has no name. ' + dealt + '.'); }
-        else { taken = take(foeHit); lines.push('You call the hollow spirit. Nothing answers.' + (taken ? ' You take ' + taken + '.' : '')); }
+      default: dealt = deal(1.0*sm);
     }
-    NC.gainResonance(st, 3);
+    NC.gainMastery(st, 3);
   }
-  else if(move === 'tech'){
-    const T = NC.bestTech(st,'strike');
-    f.qi -= T.t.cost;
-    const aff = NC.affinity(st, T.id) ? 1.15 : 1;
-    const m = T.t.pow * (1 + T.prof/150) * aff;
-    if(I === 'guard'){ dealt = deal(m*0.75); lines.push('The ' + T.t.n + ' tears through the guard: ' + dealt + '.'); }
-    else if(I === 'gather'){ dealt = deal(m*1.1); f.charged = false; lines.push('The ' + T.t.n + ' hits before the gathering completes. ' + dealt + '. The blow never comes.'); }
-    else { dealt = deal(m); taken = take(foeHit); lines.push('The ' + T.t.n + ': ' + dealt + '.' + (taken ? ' You take ' + taken + '.' : '')); }
-    st.techs[T.id] = Math.min(100, st.techs[T.id] + 0.6);   // mastery through use
+  else if(move.startsWith('tech:')){
+    const id = move.slice(5), T = NC.TECHS[id], fr = NC.formsReached(st, id);
+    f.qi -= T.cost;
+    f.chain = f.lastTech === id ? f.chain + 1 : 0; f.lastTech = id;
+    let m = NC.techPower(st, id), note = '';
+    switch(T.fx){
+      case 'waves':      m *= 1 + 0.12*Math.min(f.chain, fr-1); if(f.chain) note = ' Wave ' + (Math.min(f.chain, fr-1)+1) + ' lands on the last.'; break;
+      case 'flow':       m *= 1 + 0.08*Math.min(f.chain, 4); break;
+      case 'desolation': if(f.chain + 1 >= 8 && fr >= 8){ m *= 2.6; note = ' The eighth strike. The ground itself gives way.'; f.chain = -1; } else m *= 1 + 0.06*Math.min(f.chain, fr); break;
+      case 'nirvana':    if(f.chain >= 2){ m *= 2.2; note = ' The third strike of Nirvana.'; f.chain = -1; } break;
+      case 'first_cut':  if(!f.firstCutDone){ m *= 1.6; note = ' Before they are ready.'; } break;
+      case 'hunter':     if(foe.beast) m *= 1.3; break;
+      case 'feint':      if(NC.chance(0.25)){ m *= 1.35; note = ' They guard against a sword that was never there.'; } break;
+    }
+    f.firstCutDone = true;
+    let gm = I === 'guard' ? (T.fx === 'pierce' ? 1 : 0.75) : 1;
+    if(I === 'gather'){ dealt = deal(m*1.1); f.charged = false; lines.push('The ' + T.n + ' lands before the gathering completes: ' + dealt + '.' + note); }
+    else { dealt = deal(m*gm); taken = take(foeHit); lines.push('The ' + T.n + ': ' + dealt + '.' + note + (taken ? ' You take ' + taken + '.' : '')); }
+    if((T.fx === 'shock' || T.fx === 'chill') && NC.chance(0.3)){ f.stun = true; lines.push(T.fx === 'shock' ? 'The thunder leaves them reeling.' : 'Frost locks their limbs for a moment.'); }
+    if(T.fx === 'burn'){ f.burn = 2; f.burnDmg = Math.max(2, Math.round(dealt*0.3)); }
+    if(NC.compat(st, id) < 1 && !f.compatWarned){ f.compatWarned = true; lines.push('[This technique does not suit your spirit. You draw out under a quarter of its power.]'); }
+    st.techs[id] = Math.min(100, st.techs[id] + 0.6);
+    (T.energy||[]).forEach(en => { if(NC.canStudy(st, en)) NC.gainEnergy(st, en, 0.4); });
   }
 
-  // Spirit echo: the spirit sometimes moves on its own (latent trait)
-  if(st.hidden.latent === 'spirit_echo' && !f.echoUsed && taken > 0 && NC.chance(0.25)){
-    f.echoUsed = true; taken = Math.round(taken*0.3);
-    lines.push('Your spirit moves before you do — it takes most of the blow for you.');
-    if(!st.known.latent){ st.known.latent = true; lines.push('[You have a spirit echo.]'); }
-  }
+
 
   if(f.burn > 0){ f.burn--; dealt += f.burnDmg; lines.push('The ' + (NC.SPIRIT_ABILITY[st.spirit.id].n) + ' burns on: ' + f.burnDmg + '.'); }
   foe.hp -= dealt; f.hp -= taken;
-  if(move !== 'spirit' && move !== 'flee' && move !== 'yield') NC.gainResonance(st, 0.4);
+  if(!/spirit|flee|yield/.test(move)) NC.gainMastery(st, 0.3);
   f.qi = Math.min(f.qiMax, f.qi + 6);
 
-  // Dormant bloodline: wakes at the edge of death, once
-  if(f.hp > 0 && f.hp < f.maxHp*0.25 && st.hidden.latent === 'dormant_blood' && !f.bloodUsed){
-    f.bloodUsed = true;
-    f.hp += Math.round(f.maxHp*0.35);
-    foe.power *= 0.82;
-    lines.push('Something in your blood answers. Heat floods outward from your spine and you are, for a moment, not tired at all.');
-    if(!st.known.latent){ st.known.latent = true; NC.deed(st,'bloodline'); lines.push('[A dormant bloodline has stirred.]'); }
+  // A hidden physique can flare at the edge of death, once per fight
+  if(f.hp > 0 && f.hp < f.maxHp*0.25 && st.physique !== 'none' && !f.physUsed){
+    f.physUsed = true;
+    const P = NC.physOf(st);
+    f.hp += Math.round(f.maxHp*(P.tier === 'king' ? 0.5 : 0.3));
+    foe.power *= 0.85;
+    lines.push('Something in your body that has never answered before answers now. You stand up straighter than a dying person should.');
+    if(!st.physKnown){ st.physKnown = true; NC.deed(st,'physique'); if(P.tier === 'king') NC.deed(st,'king_body'); lines.push('[Physique revealed: ' + P.n + '.]'); NC.note(st, 'Discovered a ' + P.n + ' in a fight at ' + st.age + '.'); }
   }
 
   if(foe.hp <= 0){ f.over = 'win'; lines.push(foe.beast ? 'It goes down and does not get up.' : (foe.lethal ? 'It is finished.' : 'Your opponent is down.')); return lines; }
@@ -242,10 +265,8 @@ NC.settleFight = function(st){
     } else inj = Math.max(inj, NC.ri(3,5));
   }
   if(f.over === 'yield') inj = Math.max(1, inj);
-  if(st.hidden.latent === 'iron_marrow' && inj >= 4 && !st.known.latent){
-    inj -= 2; st.known.latent = true; res.ironMarrow = true;
-  }
-  if(st.hidden.flaw === 'brittle' && inj >= 2 && !st.known.flaw){ inj += 1; st.known.flaw = true; res.brittle = true; }
+  if(st.hidden.latent === 'iron_marrow' && inj >= 4){ inj -= 2; if(!st.known.latent){ st.known.latent = true; res.ironMarrow = true; } }
+  if(st.hidden.flaw === 'brittle' && inj >= 2){ inj += 1; if(!st.known.flaw){ st.known.flaw = true; res.brittle = true; } }
   st.injury = NC.clamp(st.injury + inj, 0, 10);
   if(st.injury >= 10 && !st.dead){ NC.kill(st, 'Your wounds from the fight with ' + (foe.name||'the beast') + ' did not close.'); res.died = true; }
   res.injury = inj;

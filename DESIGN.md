@@ -34,3 +34,11 @@ Surveyed text and browser cultivation games (Blade RPG's genre guides, itch.io t
 A reckless player (random choices) dies at about thirty on average.
 
 Simulator: `node sim.js <repo> <lives> careful|random` (kept outside the repo).
+
+## v3 — canon systems (from the chapters and the Peerless Martial God fan wiki)
+- Creation: birthplace + family (+ line) are the only choices; luck rolls spirit, quality, talent, physique, blood strength, twin spirit and adoption. The birth omen is derived from the roll, not chosen.
+- Blood spirits (Divine Arm, Sealed Doors, Celestial Fang) are inherited and can be thin; the Celestial Fang may hide as a snake until awakening.
+- Spirits are released in the Qi layers and awaken at Ling Qi; twin spirits and hidden physiques can surface there.
+- Dao is the umbrella: energies are opened by manuals, spirit, experience and treasures; capacity is set by talent. Force → Intent 1–9; Abstruse and beyond lie past Xue Yue.
+- Techniques and Dao are separate but codependent: drilling raises a technique's power; contemplation and treasures raise Dao; a technique without Dao in its energy only guides the power weakly.
+- Simulated balance (careful player): old age ~85%, Ling Qi ~60%, Xuan ~6%, sect ~38%, elite ~24%, core ~3%, Celestial Academy ~1%.

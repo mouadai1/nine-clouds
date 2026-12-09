@@ -92,14 +92,15 @@ UI.page = function(kind){
     if(kind === 'howto') pb.innerHTML = `
       <div class="kicker">How to play</div><h2 class="page-h">One life, spent well or badly</h2>
       <p>You are not Lin Feng. You are one more child in Xue Yue Country, and the world does not revolve around you. Every choice costs time. People around you grow stronger, age, and die whether you are watching or not.</p>
-      <h3>The seven paths</h3>
-      <div class="box"><b>Realm</b> — Qi layer → Ling Qi layer → Xuan Qi layer, nine layers each. Cultivate to fill a layer, then attempt a breakthrough. The wall between realms is where most people stop.</div>
-      <div class="box"><b>Dao · Force</b> — contemplate, fight and watch masters to comprehend a force: Glimpse, Grasp, Mastery, Unity. At Grasp you can strike with it.</div>
-      <div class="box"><b>Talent</b> — fixed at birth and hidden. It shapes everything. Someone qualified has to measure it before you know.</div>
-      <div class="box"><b>Spirit</b> — commune with your martial spirit to raise its resonance. At Manifest it unlocks an ability you can use once per fight.</div>
-      <div class="box"><b>Manuals</b> — buy, earn or find techniques. Drill them from Novice to Perfected. Techniques your spirit has affinity with grow faster and hit harder.</div>
-      <div class="box"><b>Sect</b> — Yun Hai opens its gate each spring to ages 14–21. Inside: missions, contribution, the Scripture Pavilion, the ranking, the Life or Death Arena, and promotion to inner court and core.</div>
-      <div class="box"><b>Blood</b> — most people have no hidden bloodline. Some do, and never learn it. If it wakes, it climbs as your realm does.</div>
+      <h3>Your birth</h3>
+      <p>You choose where you are born and into which family — a commoner house, or a minor member of a canon clan, main line or side branch. Then the dice roll everything else: your spirit, its quality, your talent, a possible physique, the strength of your blood, sometimes even who your parents really are. Your choices tilt the dice; they decide nothing. The omen of your birth is read from what the dice produced.</p>
+      <h3>The paths</h3>
+      <div class="box"><b>Realm</b> — Qi → Ling Qi → Xuan Qi → Tian Qi, nine layers each. Realm walls are rare to cross, and every failure scars your foundation.</div>
+      <div class="box"><b>Manuals</b> — each is its own thing: forms you unlock as you master it, a unique power, a grade from Yellow to Profound. A manual that does not suit your spirit gives under a quarter of its power. Master one and its successor syncs. Outgrow one and you need a higher manual. You get them by birth, by choice, by finding them, or by being taught.</div>
+      <div class="box"><b>Dao</b> — everything has a force. Your manuals, your spirit and what you live through open roads into it; your talent limits how many you can hold. Each grows Glimpse → Grasp → Borrowed, then Martial Intent, levels 1–9.</div>
+      <div class="box"><b>Talent & physique</b> — hidden at birth. A measurer reads your talent; a physique shows itself only when something forces it.</div>
+      <div class="box"><b>Spirit</b> — released in the Qi layers, it truly awakens at the Ling Qi layer. Blood spirits pass down through clans and can thin or deepen. Some people carry two.</div>
+      <div class="box"><b>Sect</b> — Yun Hai opens its gate each spring to ages 14–21: outer → inner → elite → core, the Star Pavilion, the ranking, and the Life or Death Arena.</div>
       <h3>Fighting</h3>
       <p>Each round your opponent shows a stance. <b>Pressing in</b>: guard to catch and counter it. <b>Gathering Qi</b>: strike now to break it, or eat the release next round. <b>Guarding</b>: a heavy blow into it gets punished. Your Perception decides how often the stance you see is the true one. A large gap in cultivation cannot be out-played.</p>
       <h3>Death</h3>
@@ -107,7 +108,7 @@ UI.page = function(kind){
     if(kind === 'about') pb.innerHTML = `
       <div class="kicker">About</div><h2 class="page-h">Canon, interpretation, mechanics</h2>
       <p>A non-commercial fan work set in the world of <i>Peerless Martial God</i> by Jing Wu Hen. All prose in the game is original.</p>
-      <div class="box"><b>Canon</b> (chapters 1–99): the Qi → Ling Qi → Xuan Qi → Sky Qi ladder; martial spirits of weapon, nature and beast kinds; forces including sword force, borrowing the elements' force, and unity force; ordinary and Ling-level ferocious beasts; silver coins; Xue Yue Country, Yangzhou City, the Imperial City, Duan Ren City, Black Wind Mountain, Snow Village, Xue Ying, Nine Frost; the Lin, Na Lan, Gu, Qiu, Wen and Duan clans; the Yun Hai, Hao Yue, Qing Yi and Mo Shou sects; Yun Hai's outer sect, inner court, core disciples, ranking and Life or Death Arena; clans' annual meetings; the Holy Courtyard and the Celestial Academy.</div>
+      <div class="box"><b>Canon</b> (chapters 1–99 and the Peerless Martial God fan wiki): blood spirits of the Duan, Yue and Na Lan; physiques including Fire, Phoenix, Celestial, Celestial Dragon, Brutal Dragon and the King bodies; Martial Intent levels 1–9 and the common / uncommon / rare energies; technique tiers Yellow → Profound with the 25% rule for unsuited techniques; the Star Pavilion; Ling Qi lifespan 150 and Xuan Qi 200; the Qi → Ling Qi → Xuan Qi → Sky Qi ladder; martial spirits of weapon, nature and beast kinds; forces including sword force, borrowing the elements' force, and unity force; ordinary and Ling-level ferocious beasts; silver coins; Xue Yue Country, Yangzhou City, the Imperial City, Duan Ren City, Black Wind Mountain, Snow Village, Xue Ying, Nine Frost; the Lin, Na Lan, Gu, Qiu, Wen and Duan clans; the Yun Hai, Hao Yue, Qing Yi and Mo Shou sects; Yun Hai's outer sect, inner court, core disciples, ranking and Life or Death Arena; clans' annual meetings; the Holy Courtyard and the Celestial Academy.</div>
       <div class="box"><b>Interpretation</b>: minor clans of Yangzhou besides the canon ones; "Wild Force" for beast spirits.</div>
       <div class="box"><b>Game mechanics</b>: every number — attributes, quality tiers, talent, lifespan, odds, contribution — plus the technique names, hidden traits, bloodlines and spirit abilities. None of these are presented as canon.</div>
       <p>The world stops at the Celestial Academy, where the source chapters end.</p>`;
@@ -119,7 +120,7 @@ UI.page = function(kind){
           <div class="lm">${esc(l.bg)} · ${esc(l.q)} ${esc(l.spirit)} · ${esc(l.peak)} · age ${l.age} · ${esc(l.when)}</div>
           <div class="lc">${esc(l.cause)}</div>
           <div class="ld">${(l.deeds||[]).map(d => '<span class="pill q-jade">' + esc(NC.DEEDS[d]||d) + '</span>').join('')}</div>
-          <div class="lm" style="margin-top:6px">Hidden: ${esc(l.latent || 'no latent gift')} · ${esc(l.flaw || 'no flaw')} · talent ${l.potential}/20</div></div>`).join('');
+          <div class="lm" style="margin-top:6px">Hidden: ${esc(l.physique || 'ordinary body')}${l.blood ? ' · ' + esc(l.blood) : ''}${l.adopted ? ' · adopted' : ''} · ${esc(l.latent || 'no latent gift')} · ${esc(l.flaw || 'no flaw')} · talent ${l.potential}/20</div></div>`).join('');
     }
     if(kind === 'record'){
       const save = NC.loadGame();
@@ -128,7 +129,7 @@ UI.page = function(kind){
         <h3>This life's code</h3>
         ${save ? '<textarea id="code-out" readonly>' + NC.exportCode(save.st, save.st.scene) + '</textarea><button class="btn" id="code-copy">Copy code</button>' : '<p>No life in progress.</p>'}
         <h3>Load from a code</h3>
-        <textarea id="code-in" placeholder="Paste a code beginning NC2:"></textarea><button class="btn prime" id="code-load">Load this life</button>`;
+        <textarea id="code-in" placeholder="Paste a code beginning NC3:"></textarea><button class="btn prime" id="code-load">Load this life</button>`;
       if(save) $('code-copy').onclick = () => { const t = $('code-out'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => UI.toast('Copied'), () => UI.toast('Select the text and copy it')); };
       $('code-load').onclick = () => { const o = NC.importCode($('code-in').value); if(!o) return UI.toast('That code is not valid'); NC.saveGame(o.st, o.st.scene); UI.resume(o); };
     }
@@ -136,27 +137,50 @@ UI.page = function(kind){
 };
 
 /* ---------------- background selection ---------------- */
-UI.toBg = function(){
-  UI.to('bg', () => {
-    const list = $('bg-list'); list.innerHTML = '';
-    let sel = null;
-    $('bg-go').disabled = true;
-    NC.BACKGROUNDS.forEach(b => {
-      const el = document.createElement('button');
-      el.className = 'bg-card';
-      el.innerHTML = '<h3>' + b.name + '</h3><p>' + b.desc + '</p><div class="tags">' + b.tags.map(t => '<span class="tag ' + t[1] + '">' + t[0] + '</span>').join('') + '</div><div class="more">' + b.open.split('. ').slice(0,2).join('. ') + '.</div>';
-      el.onclick = () => { list.querySelectorAll('.bg-card').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); sel = b.id; $('bg-go').disabled = false; };
+UI.toBg = function(){ UI.cr = {step:1, birth:null, fam:null, line:'main'}; UI.to('bg', UI.drawCreator); };
+UI.drawCreator = function(){
+  const cr = UI.cr, list = $('bg-list'); list.innerHTML = '';
+  const steps = '<div class="steps"><i class="on"></i><i class="' + (cr.step >= 2 ? 'on' : '') + '"></i></div>';
+  $('bg-back').onclick = () => { if(cr.step === 2){ cr.step = 1; cr.fam = null; UI.drawCreator(); } else UI.toMenu(); };
+  $('bg-back').textContent = cr.step === 2 ? '‹ Birthplace' : '‹ Menu';
+  if(cr.step === 1){
+    $('cr-kicker').innerHTML = steps + 'A new life · where';
+    $('cr-title').textContent = 'Where are you born?';
+    $('cr-lede').textContent = 'Where you are born changes which spirits and families are possible. It shifts the odds; it decides nothing.';
+    NC.BIRTHPLACES.forEach(b => {
+      const el = document.createElement('button'); el.className = 'bg-card' + (cr.birth === b.id ? ' sel' : '');
+      el.innerHTML = '<h3>' + b.name + '</h3><p>' + b.desc + '</p><div class="tags"><span class="tag good">' + b.note + '</span></div>';
+      el.onclick = () => { cr.birth = b.id; list.querySelectorAll('.bg-card').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); $('bg-go').disabled = false; };
       list.appendChild(el);
     });
-    $('bg-go').onclick = () => sel && UI.begin(sel);
-    $('bg-random').onclick = () => UI.begin(NC.BACKGROUNDS[Math.floor(Math.random()*NC.BACKGROUNDS.length)].id);
-    $('bg-back').onclick = UI.toMenu;
+    $('bg-go').textContent = 'Next'; $('bg-go').disabled = !cr.birth;
+    $('bg-go').onclick = () => { if(!cr.birth) return; cr.step = 2; UI.drawCreator(); window.scrollTo(0,0); };
+    $('bg-random').onclick = () => { cr.birth = NC.BIRTHPLACES[Math.floor(Math.random()*NC.BIRTHPLACES.length)].id; const opts = NC.optionsFor(cr.birth); cr.fam = opts[Math.floor(Math.random()*opts.length)].id; cr.line = Math.random() < 0.5 ? 'main' : 'branch'; UI.begin(); };
+    return;
+  }
+  const bp = NC.BIRTHPLACES.find(b => b.id === cr.birth);
+  $('cr-kicker').innerHTML = steps + 'A new life · ' + bp.name;
+  $('cr-title').textContent = 'Into which family?';
+  $('cr-lede').textContent = 'Choose your circumstances. Your spirit, talent, physique and blood are rolled after this — your family only tilts the dice. Even who your parents really are is left to luck.';
+  NC.optionsFor(cr.birth).forEach(f => {
+    const el = document.createElement('button'); el.className = 'bg-card' + (cr.fam === f.id ? ' sel' : '');
+    el.innerHTML = '<h3>' + f.name + (f.canon ? '<span class="canon-mark">canon clan</span>' : '') + '</h3><p>' + f.desc + '</p><div class="tags">' + f.tags.map(t => '<span class="tag ' + t[1] + '">' + t[0] + '</span>').join('') + '</div>' +
+      (f.clan ? '<div class="line-pick"><span data-l="main" class="' + (cr.line==='main'?'on':'') + '">Main line<small>More blood, more expectation</small></span><span data-l="branch" class="' + (cr.line==='branch'?'on':'') + '">Side branch<small>Thinner blood, less scrutiny</small></span></div>' : '');
+    el.onclick = e => {
+      const l = e.target.closest('[data-l]'); if(l){ cr.line = l.dataset.l; el.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === l)); }
+      cr.fam = f.id; list.querySelectorAll('.bg-card').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); $('bg-go').disabled = false;
+    };
+    list.appendChild(el);
   });
+  $('bg-go').textContent = 'Roll the dice'; $('bg-go').disabled = !cr.fam;
+  $('bg-go').onclick = () => cr.fam && UI.begin();
+  $('bg-random').onclick = () => { const opts = NC.optionsFor(cr.birth); cr.fam = opts[Math.floor(Math.random()*opts.length)].id; cr.line = Math.random() < 0.5 ? 'main' : 'branch'; UI.begin(); };
 };
-UI.begin = function(bgId){
-  const st = NC.newLife(bgId);
-  st.scene = {id:'childhood', data:{}};
-  UI.to('game', () => { UI.tab('story'); NC.go('childhood'); });
+UI.begin = function(){
+  const cr = UI.cr;
+  const st = NC.newLife({birth:cr.birth, fam:cr.fam, line:cr.line});
+  st.scene = {id:'birth', data:{}};
+  UI.to('game', () => { UI.tab('story'); NC.go('birth'); });
 };
 UI.resume = function(o){
   NC.cur = o.st;
@@ -294,37 +318,44 @@ UI.panel = function(){
 };
 const bar = (p, cls) => '<div class="bar ' + (cls||'') + '"><i style="width:' + NC.clamp(Math.round(p*100),0,100) + '%"></i></div>';
 UI.p_path = function(st){
-  const sp = NC.spiritOf(st), q = NC.qualOf(st);
-  const out = ['<div class="ps"><div class="who">' + esc(st.name) + '</div><div class="who-s">' + st.bgName + ' · age ' + st.age + ' · years ahead: ' + NC.lifespanWords(st) + '</div></div>'];
-  const pathBox = (name, val, desc, prog, extra) => '<div class="path ' + (extra||'') + '"><div class="ph"><span class="pn">' + name + '</span><span class="pv">' + val + '</span></div>' + (desc ? '<div class="pd">' + desc + '</div>' : '') + (prog !== null && prog !== undefined ? bar(prog) : '') + '</div>';
-  // 1 realm
-  out.push(pathBox('Realm', st.realm ? NC.stRealm(st) : 'Unawakened',
-    st.realm ? (st.prog >= NC.need(st) ? 'At a bottleneck — break through.' : (NC.isWall(st) ? 'The wall of the ' + NC.REALMS[st.realm+1].n + ' lies ahead.' : 'Toward the ' + ord2(st.layer+1) + ' layer.')) : 'The awakening comes first.',
+  const sp = NC.shownSpirit(st), q = st.spirit.shownAs ? NC.QUALITIES[1] : NC.qualOf(st);
+  const out = ['<div class="ps"><div class="who">' + esc(st.name) + '</div><div class="who-s">' + st.famName + ' · age ' + st.age + ' · years ahead: ' + NC.lifespanWords(st) + '</div></div>'];
+  const box = (name, val, desc, prog, extra) => '<div class="path ' + (extra||'') + '"><div class="ph"><span class="pn">' + name + '</span><span class="pv">' + val + '</span></div>' + (desc ? '<div class="pd">' + desc + '</div>' : '') + (prog !== null && prog !== undefined ? bar(prog) : '') + '</div>';
+  // realm
+  out.push(box('Realm', st.realm ? NC.stRealm(st) : 'Unawakened',
+    st.realm ? (st.prog >= NC.need(st) ? 'At a bottleneck — break through.' : NC.isWall(st) ? 'The wall of the ' + NC.REALMS[Math.min(st.realm+1, NC.REALMS.length-1)].n + ' lies ahead.' : 'Toward the ' + ord2(st.layer+1) + ' layer.') + (st.scar[st.realm] ? ' Foundation scarred ×' + st.scar[st.realm] + '.' : '') : 'The stone comes first.',
     st.realm ? st.prog/NC.need(st) : 0));
-  // 2 dao
-  const F = NC.force(st), ft = NC.FORCE_TIERS[st.dao.tier], nt = NC.FORCE_TIERS[st.dao.tier+1];
-  out.push(pathBox('Dao · ' + F.n, ft.n, st.dao.tier ? ft.desc : F.desc + ' Contemplate, fight, and watch masters.',
-    nt ? (st.dao.insight - ft.need)/(nt.need - ft.need) : 1, st.dao.tier >= 3 ? 'gold' : ''));
-  // 3 talent
-  out.push(pathBox('Talent', st.talentKnown ? '<span class="pill ' + NC.talentTier(st.hidden.potential).cls + '">' + NC.talentLabel(st) + '</span>' : 'Unmeasured',
-    st.talentKnown ? 'Fixed at birth. It shapes cultivation, comprehension and force.' : 'Someone qualified must measure it: a sect examiner, a fair stone, a paid measurer.', null, st.talentKnown ? '' : 'locked'));
-  // 4 spirit
-  const ss = NC.SPIRIT_STAGES[st.spiritStage], sn = NC.SPIRIT_STAGES[st.spiritStage+1], ab = NC.SPIRIT_ABILITY[sp.id];
-  out.push(pathBox('Spirit · ' + (st.spirit.awakened ? sp.n : 'unawakened'), st.spirit.awakened ? ss.n : '—',
-    st.spirit.awakened ? '<span class="pill ' + q.cls + '">' + q.name + '</span><span class="pill">' + sp.k + '</span><br>' + (st.spiritStage >= 2 ? 'Ability: <b>' + ab.n + '</b> — ' + ab.d : 'Ability unlocks at Manifest: ' + (ab.n === '—' ? 'unknown' : ab.n) + '.') : 'Not yet awakened.',
-    st.spirit.awakened ? (sn ? (st.spiritRes - ss.need)/(sn.need - ss.need) : 1) : null, st.spiritStage >= 3 ? 'gold' : ''));
-  // 5 manuals
+  // dao
+  const ids = Object.keys(st.energies).filter(id => st.energies[id].pts > 0);
+  out.push('<div class="path"><div class="ph"><span class="pn">Dao</span><span class="pv">' + ids.length + ' / ' + NC.energyCapacity(st) + '</span></div>' +
+    (ids.length ? ids.map(id => { const e = st.energies[id]; return '<div class="erow"><b>' + NC.ENERGIES[id].n + '</b><small>' + NC.energyLabel(e) + (id === st.focus ? ' · focus' : '') + '</small>' + bar(NC.energyProgress(e)) + '</div>'; }).join('')
+      : '<div class="pd">No energies yet. Your manuals, your spirit and what you live through open roads into the Dao.</div>') +
+    '<div class="pd" style="margin-top:8px;font-size:13px;color:var(--ink3)">The road: Glimpse → Grasp → Borrowed force → Martial Intent 1–9 → <i>beyond Xue Yue: Abstruse, Cosmic, Dao, Celestial Dao.</i> Techniques shape the power; your Dao is your control of it.</div></div>');
+  // talent & physique
+  const Ph = NC.physOf(st);
+  out.push(box('Talent', st.talentKnown ? '<span class="pill ' + NC.talentTier(st.hidden.potential).cls + '">' + NC.talentLabel(st) + '</span>' : 'Unmeasured',
+    'Physique: <b>' + (st.physKnown ? Ph.n + '</b> — ' + Ph.d : 'unknown</b>') + '<br>' + (st.talentKnown ? 'You can hold up to ' + NC.energyCapacity(st) + ' energies.' : 'A sect examiner, a fair stone, or a paid measurer can read your talent. A physique shows itself only when something forces it.'),
+    null, st.talentKnown || st.physKnown ? (Ph.tier === 'king' && st.physKnown ? 'gold' : '') : 'locked'));
+  // spirit
+  const stage = NC.SPIRIT_STAGES[NC.spiritStage(st)], ab = NC.SPIRIT_ABILITY[st.spirit.shownAs || st.spirit.id];
+  let sd = '<span class="pill ' + q.cls + '">' + q.name + '</span><span class="pill">' + (sp.k === 'Blood' ? 'Blood spirit' : sp.k) + '</span>';
+  if(st.spirit.blood && !st.spirit.shownAs) sd += '<span class="pill q-gold">Blood ' + NC.BLOOD_STRENGTH[st.blood.strength] + '</span>';
+  sd += '<br>' + (stage.d || '') + '<br>Ability: <b>' + ab.n + '</b> — ' + NC.FX_DESC[ab.fx] + (NC.spiritAbilityReady(st) ? '' : ' <i>(at mastery 40, or on awakening)</i>');
+  if(st.spirit2 && st.spirit2.known){ const S2 = NC.spirit2Of(st); sd += '<br><br>Twin spirit: <b>' + S2.n + '</b> — ' + NC.SPIRIT_ABILITY[S2.id].n; }
+  sd += '<br>Mastery ' + Math.round(st.spiritMastery) + ' / 100';
+  out.push(box('Spirit · ' + (st.spirit.released ? sp.n : 'not yet shown'), st.spirit.released ? stage.n : '—', st.spirit.released ? sd : 'The stone comes first.', st.spiritMastery/100, NC.spiritStage(st) >= 2 ? 'gold' : ''));
+  // manuals
   const T = NC.techList(st);
   out.push('<div class="path"><div class="ph"><span class="pn">Manuals</span><span class="pv">' + T.length + '</span></div>' +
-    (T.length ? T.map(x => '<div class="pd" style="margin-top:9px"><b>' + x.t.n + '</b> · ' + x.t.grade + ' · ' + NC.masteryOf(x.prof).n + (NC.affinity(st,x.id) ? ' · <span class="warm">affinity</span>' : '') + '<br><span style="color:var(--ink3);font-size:13px">' + ({strike:'Attack',move:'Movement',guard:'Defence',method:'Cultivation method'}[x.t.kind]) + '</span>' + bar(x.prof/100) + '</div>').join('') : '<div class="pd">None. Markets sell third-rate manuals; sects keep the good ones.</div>') + '</div>');
-  // 6 sect
-  if(st.sect){ const R = NC.SECT_RANKS[st.sect.rank];
-    out.push(pathBox('Sect · Yun Hai', R.n.replace(' disciple',''), 'Contribution ' + st.sect.contrib + (st.sect.rankNo ? ' · ranked #' + st.sect.rankNo : ' · unranked') + (R.next ? '<br>Next: ' + NC.SECT_RANKS[R.next].n + ' — the ' + NC.realmName(R.req.realm, R.req.layer) + ', ' + R.req.contrib + ' contribution' + (st.sect.rank==='inner'?', top-30 ranking':'') + '.' : ''), R.next ? Math.min(1, st.sect.contrib/R.req.contrib) : 1, st.sect.rank === 'core' ? 'gold' : ''));
-  } else out.push(pathBox('Sect', 'Unaffiliated', 'The Yun Hai gate opens each spring, to ages 14–21.' + (st.age > 21 ? ' You are past that age.' : ''), null, 'locked'));
-  // 7 blood
-  if(st.blood && st.known.latent){ const b = NC.bloodline(st);
-    out.push(pathBox('Bloodline', NC.BLOOD_STAGES[st.blood.stage], '<b>' + b.n + '</b><br>' + b.boon + (st.blood.stage < 3 ? '<br>Stirs again as your realm rises.' : ''), st.blood.stage/3, 'gold'));
-  } else out.push(pathBox('Bloodline', 'Unknown', 'Most people carry nothing in their blood. Some carry something and never learn it.', null, 'locked'));
+    (T.length ? T.map(x => '<div class="erow"><b>' + x.t.n + '</b><small>' + (NC.daoShape(st,x.id) < 1 ? '<span class="hostile">no Dao yet</span> · ' : NC.daoShape(st,x.id) > 1.05 ? '<span class="warm">Dao +' + Math.round((NC.daoShape(st,x.id)-1)*100) + '%</span> · ' : '') + NC.gradeName(x.t.g) + ' · ' + x.t.formName + ' ' + NC.formsReached(st,x.id) + '/' + x.t.forms + ' · ' + NC.masteryOf(x.prof) + (NC.compat(st,x.id) < 1 ? ' · <span class="hostile">unsuited 25%</span>' : '') + (st.synced && st.synced[x.id] ? ' · <span class="warm">synced</span>' : '') + (x.t.cap && st.realm > x.t.cap ? ' · <span class="hostile">outgrown</span>' : '') + '</small>' + bar(x.prof/100) + '<div class="pd" style="flex-basis:100%;font-size:13px;margin-top:3px">' + (NC.TECH_FX[x.t.fx] || x.t.desc) + (x.t.energy ? ' <span style="color:var(--ink3)">Opens: ' + x.t.energy.map(en => NC.ENERGIES[en].n).join(', ') + '.</span>' : '') + (x.t.next && NC.TECHS[x.t.next] ? ' <span style="color:var(--ink3)">Leads to: ' + NC.TECHS[x.t.next].n + '.</span>' : '') + '</div></div>').join('')
+      : '<div class="pd">None. Markets sell Yellow-tier manuals; sects keep better ones. A manual must suit your spirit.</div>') + '</div>');
+  // sect
+  if(st.sect){ const R = NC.SECT_RANKS[st.sect.rank], q2 = R.req;
+    out.push(box('Sect · Yun Hai', R.n, 'Contribution ' + st.sect.contrib + (st.sect.rankNo ? ' · ranked #' + st.sect.rankNo : ' · unranked') + (R.next ? '<br>Next: ' + NC.SECT_RANKS[R.next].n + ' — the ' + NC.realmName(q2.realm,q2.layer) + ', ' + q2.contrib + ' contribution' + (q2.rank ? ', top-' + q2.rank + ' ranking' : '') + '.' : ''), R.next ? Math.min(1, st.sect.contrib/q2.contrib) : 1, st.sect.rank === 'core' ? 'gold' : ''));
+  } else out.push(box('Sect', 'Unaffiliated', 'The Yun Hai gate opens each spring, to ages 14–21.' + (st.age > 21 ? ' You are past that age.' : ''), null, 'locked'));
+  // origins
+  const O = NC.omenOf(st);
+  out.push(box('Origins', st.adopted && st.adopted.known ? 'Adopted' : NC.bpOf(st).name, NC.famOf(st).name + (st.line ? ' · ' + st.line + (st.line==='main'?' line':'') : '') + '<br>Born under: ' + O.name + (st.flags.disowned ? '<br><span class="hostile">Expelled from the imperial clan</span>' : ''), null, ''));
   return out.join('');
 };
 const ord2 = n => NC.ORD[(n-1) % 9] || 'next';
@@ -337,6 +368,7 @@ UI.p_self = function(st){
       '<div class="row' + (st.known.latent ? '' : ' unk') + '"><span>Latent gift</span><b>' + (st.known.latent ? (L.name || 'none') : 'unknown') + '</b></div>' +
       '<div class="row' + (st.known.flaw ? '' : ' unk') + '"><span>Flaw</span><b>' + (st.known.flaw ? (F.name || 'none') : 'unknown') + '</b></div>' +
       '<div class="row' + (st.talentKnown ? '' : ' unk') + '"><span>Talent</span><b>' + NC.talentLabel(st) + '</b></div>' +
+      '<div class="row' + (st.physKnown ? '' : ' unk') + '"><span>Physique</span><b>' + (st.physKnown ? (NC.physOf(st).n || 'ordinary') : 'unknown') + '</b></div>' +
       '<div class="row unk"><span>Fortune</span><b>unknown</b></div></div>' +
     '<div class="ps"><h4>Condition</h4>' +
       '<div class="row"><span>Injury</span><b' + (st.injury >= 4 ? ' class="hostile"' : '') + '>' + (st.injury === 0 ? 'none' : st.injury < 3 ? 'minor' : st.injury < 6 ? 'serious' : 'grave') + '</b></div>' +
@@ -348,6 +380,7 @@ UI.p_self = function(st){
       '<div class="row"><span>Qi-gathering pills</span><b>' + st.items.qi_pill + '</b></div>' +
       '<div class="row"><span>Breakthrough pills</span><b>' + st.items.break_pill + '</b></div>' +
       '<div class="row"><span>Bone-mending salves</span><b>' + st.items.mend_salve + '</b></div>' +
+      ((st.items.comp_tablet||0) ? '<div class="row"><span>Comprehension tablets</span><b>' + st.items.comp_tablet + '</b></div>' : '') +
       (st.items.beast_core ? '<div class="row"><span>Beast materials</span><b>' + st.items.beast_core + ' silver</b></div>' : '') +
       (st.flags.tokenHeld ? '<div class="row"><span>A stranger\'s jade token</span><b>for Snow Village</b></div>' : '') + '</div>';
 };
@@ -367,7 +400,7 @@ UI.p_world = function(st){
 
 /* ---------------- epitaph ---------------- */
 UI.copyEpitaph = function(st){
-  const text = st.name + ' — ' + st.bgName + ', ' + NC.qualOf(st).name + ' ' + NC.spiritOf(st).n + '. ' + st.cause + ' Deeds: ' + (st.deeds.map(d => NC.DEEDS[d]).join('; ') || 'none') + '. (Project Nine Clouds)';
+  const text = st.name + ' — ' + st.famName + ', ' + NC.qualOf(st).name + ' ' + NC.spiritOf(st).n + '. ' + st.cause + ' Deeds: ' + (st.deeds.map(d => NC.DEEDS[d]).join('; ') || 'none') + '. (Project Nine Clouds)';
   (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => UI.toast('Epitaph copied'), () => UI.toast('Copy is not allowed here'));
 };
 

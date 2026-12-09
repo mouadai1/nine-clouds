@@ -7,21 +7,20 @@ You are not Lin Feng. You are one more child brought before the spirit stone. On
 No build step, no dependencies: plain HTML, CSS and JavaScript.
 
 ## What you do
-- **Awaken** a randomly generated martial spirit at a staged ceremony. Most are ordinary.
-- **Live** month by month: cultivate, train, earn, hunt, travel, and deal with the events that find you.
-- **Fight** by reading your opponent's stance: strike breaks a gathering blow, guard catches a quick one, a heavy blow into a guard gets punished. Your Perception decides how truthful the stance you see is.
-- **Die**, permanently. Each life goes into the Book of Lives with its hidden traits revealed.
+- **Be born.** Choose a birthplace and a family — a commoner house, or a minor member of a canon clan (Lin, Na Lan, Gu, Wen, Qiu, Duan, Yue, Yu), main line or side branch. Then the dice roll everything else: spirit, quality, talent, physique, blood strength, twin spirits, even whether you were adopted. The omen of your birth is read from the result.
+- **Live** month by month: cultivate, contemplate the Dao, master manuals, earn, hunt, travel, and deal with what finds you.
+- **Fight** by reading stances. Each strike manual is its own move — chain Nine Heavy Waves, build toward the eighth Strike of Desolation.
+- **Die**, permanently. The Book of Lives reveals what you never learned about yourself.
 
-## The seven paths
-| Path | How it grows |
+## The paths
+| Path | How it works |
 |---|---|
-| Realm | Qi → Ling Qi → Xuan Qi layers. Realm walls are rare to cross; failures scar your foundation. |
-| Dao · Force | Contemplation, fights, watching masters → Glimpse, Grasp, Mastery, Unity. |
-| Talent | Fixed at birth and hidden until measured. Shapes every other path. |
-| Spirit | Resonance grows with use; Manifest unlocks a once-per-fight spirit ability. |
-| Manuals | Grades plus mastery from Novice to Perfected; spirit affinity matters. |
-| Sect | Yun Hai outer sect → inner court → core: missions, contribution, pavilion, ranking, Life or Death Arena. |
-| Bloodline | Usually nothing. Sometimes something dormant that climbs as your realm does. |
+| Realm | Qi → Ling Qi → Xuan Qi → Tian Qi. Walls are rare to cross; failures scar your foundation. Canon lifespans: Ling 150, Xuan 200. |
+| Manuals | Yellow → Profound tiers. Forms unlock with mastery; each has a unique power; unsuited manuals give under 25% (canon). Lineages sync; outgrown manuals weaken. |
+| Dao | Opened by manuals, spirit, experience and treasures. Force (Glimpse → Grasp → Borrowed) → Martial Intent 1–9. Techniques shape the power; Dao is control of it. |
+| Talent & physique | Hidden. Talent caps how many energies you can hold (canon: 3 very talented, 4 genius, 5 monstrous). Physiques from the wiki reveal themselves only under pressure. |
+| Spirit | Released in the Qi layers, awakens at Ling Qi (canon). Blood spirits inherited, thin or deepen. Twin spirits exist. |
+| Sect | Yun Hai: outer → inner → elite → core, Star Pavilion, ranking, Life or Death Arena. |
 
 ## Files
 - `js/data.js` — world data, every entry tagged CANON, INTERPRETATION or MECHANIC
