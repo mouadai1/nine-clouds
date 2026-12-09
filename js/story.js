@@ -257,7 +257,7 @@ NC.EVENTS.push(
  {id:'arc_rival_1',  w:5, cd:6, once:true, cond:st => due(st,'rival',0) && st.age >= 14 && st.age <= 24 && (city(st) || NC.inSect(st)) && !st.status.slave},
  {id:'arc_rival_2',  w:6, cd:6, cond:st => due(st,'rival',1,10) && npcOf(st,'rival') && npcOf(st,'rival').alive && st.realm >= 1 && !st.status.slave},
  {id:'arc_rival_3',  w:6, cd:6, cond:st => due(st,'rival',2,12) && npcOf(st,'rival') && npcOf(st,'rival').alive && (st.realm >= 2 || st.age >= 20) && !st.status.slave},
- {id:'arc_rival_4',  w:6, cd:6, cond:st => due(st,'rival',3,20) && npcOf(st,'rival') && !st.status.slave},
+ {id:'arc_rival_4',  w:6, cd:6, cond:st => due(st,'rival',3,20) && npcOf(st,'rival') && ['saved','betrayed'].includes(NC.arc(st,'rival').f.r3) && (NC.arc(st,'rival').f.r3 === 'saved' || npcOf(st,'rival').alive) && !st.status.slave},
  {id:'arc_mentor_1', w:4, cd:6, once:true, cond:st => due(st,'mentor',0) && st.age >= 13 && (wild(st) || city(st))},
  {id:'arc_mentor_2', w:6, cd:6, cond:st => due(st,'mentor',1,6) && NC.arc(st,'mentor').f.m1 === 'shared' && !st.status.slave},
  {id:'arc_mentor_3', w:7, cd:6, cond:st => due(st,'mentor',2,2) && ['honest','lied','caught'].includes(NC.arc(st,'mentor').f.m2) && !st.status.slave},

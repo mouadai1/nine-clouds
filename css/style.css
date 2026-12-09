@@ -366,3 +366,19 @@ body[data-tab]:not([data-tab="story"]) .ptabs{display:none}
 .diff-pick button small{font-size:13px;line-height:1.4}
 .diff-pick button.on{border-color:var(--gold-d);background:#1f1b12}
 .diff-pick button.on b{color:var(--gold)}
+
+/* ---------- the storyteller ---------- */
+.tell{font-style:italic;color:#d8cdb3;border-left:2px solid var(--gold-d);padding:2px 0 2px 16px;margin:18px 0;font-size:1.04em;line-height:1.7}
+.tell b{color:var(--gold);font-style:normal;font-weight:500}
+.chap{text-align:center;margin:28px 0 26px;padding:26px 0 22px;border-top:1px solid var(--gold-d);border-bottom:1px solid var(--gold-d);position:relative}
+.chap::before,.chap::after{content:'◆';position:absolute;left:50%;transform:translateX(-50%);color:var(--gold);font-size:10px;background:var(--bg);padding:0 10px}
+.chap::before{top:-8px}.chap::after{bottom:-8px}
+.chap-n{font-family:var(--sans);font-size:12px;letter-spacing:.45em;text-transform:uppercase;color:var(--ink3);padding-left:.45em}
+.chap-t{font-family:var(--serif);font-size:clamp(30px,8vw,44px);margin-top:8px;background:linear-gradient(90deg,#e8e1d2,#d0aa52,#e8e1d2);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:goldSweep 6s linear infinite}
+.scene.kind-chapter > h2{display:none}
+.chron{margin:16px 0;border-left:1px dashed var(--line2);padding-left:14px}
+.chron div{font-size:15px;color:var(--ink2);margin:6px 0;line-height:1.5}
+.chron small{font-family:var(--sans);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-right:10px}
+.cdx{border-bottom:1px solid var(--line);padding:8px 0}
+.cdx summary{cursor:pointer;color:var(--ink);font-size:16px}
+.cdx p{color:var(--ink2);font-size:14.5px;line-height:1.6;margin:8px 0 2px}

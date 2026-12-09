@@ -283,6 +283,9 @@ UI.render = function(sc){
 
   sv.innerHTML = '<h2>' + sc.title + '</h2>' + sc.body.filter(Boolean).map(b => {
     if(b[0] === 'beat') return '<p class="beat">· · ·</p>';
+    if(b[0] === 'tell') return '<p class="tell">' + b[1] + '</p>';
+    if(b[0] === 'chap') return '<div class="chap"><div class="chap-n">Chapter ' + b[1] + '</div><div class="chap-t">' + b[2] + '</div></div>';
+    if(b[0] === 'chron') return '<div class="chron">' + b[1].map(x => '<div><small>age ' + x[0] + '</small>' + x[1] + '</div>').join('') + '</div>';
     if(b[0] === 'sys') return '<div class="sys ' + (b[2]||'') + '">' + b[1] + '</div>';
     if(b[0] === 'said') return '<p class="said">' + b[1] + '</p>';
     if(b[0] === 'reveal') return '<div class="rv ' + b[3] + '"><div class="rk">' + b[4] + ' spirit</div><div class="rn">' + b[1] + '</div><div class="rq"><span class="pill ' + b[3] + '">' + b[2] + ' quality</span></div></div>';
@@ -324,10 +327,10 @@ UI.render = function(sc){
 UI.unfold = function(kind){
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce) return;
-  const els = Array.from($('scene').querySelectorAll('p, .sys, .rv, .beat'));
+  const els = Array.from($('scene').querySelectorAll('p, .sys, .rv, .beat, .chap, .chron'));
   const cv = $('choices');
   els.forEach(e => e.classList.add('pend')); cv.classList.add('pend');
-  let i = 0; const gap = kind === 'ceremony' ? 1250 : kind === 'epilogue' ? 1000 : 850;
+  let i = 0; const gap = kind === 'ceremony' ? 1250 : kind === 'chapter' ? 1400 : kind === 'epilogue' ? 1000 : 850;
   const finish = () => { clearTimeout(UI._uf); els.forEach(e => e.classList.remove('pend')); cv.classList.remove('pend'); $('scene').onclick = null; };
   const step = () => { if(i >= els.length) return finish(); els[i++].classList.remove('pend'); UI._uf = setTimeout(step, els[i-1].classList.contains('rv') ? 2600 : gap); };
   $('scene').onclick = finish;
@@ -454,6 +457,7 @@ UI.p_self = function(st){
     (NC.ARC_INFO && st.arcs ? '<div class="ps"><h4>Threads</h4>' + Object.keys(NC.ARC_INFO).filter(k => st.arcs[k] && st.arcs[k].stage > 0).map(k => { const I = NC.ARC_INFO[k], A = st.arcs[k], n = A.id ? NC.person(st, A.id) : null;
       return '<div class="rumor"><small>' + I.n + ' · ' + Math.min(A.stage, I.steps.length) + ' / ' + I.steps.length + (n && !n.alive ? ' · dead' : '') + '</small><b>' + (n ? esc(n.name) : I.who) + '</b> — ' + I.steps.slice(0, A.stage).join(' → ') + (A.stage < I.steps.length && (!n || n.alive) ? ' → …' : '') + '</div>'; }).join('') + '</div>' : '') +
     '<div class="ps"><h4>Who you have become</h4>' +
+      (st.ambition && NC.AMBITIONS ? '<div class="row"><span>What you swore</span><b>' + NC.AMBITIONS[st.ambition].n + (NC.ambitionLine(st).ok ? ' · done' : '') + '</b></div>' : '') +
       (NC.voiceWords ? '<div class="row"><span>Your voice</span><b>' + NC.voiceWords(st) + '</b></div>' : '') +
       '<div class="row"><span>Difficulty</span><b>' + ((NC.DIFFS||[]).find(d => d.id === (st.diff||'mortal')) || {n:'Mortal'}).n + '</b></div>' +
       (NC.title(st) ? '<div class="row"><span>Known as</span><b>' + NC.title(st) + '</b></div>' : '') +
@@ -499,7 +503,10 @@ UI.p_people = function(st){
 UI.p_power = st => NC.powerPanel(st);
 UI.p_world = function(st){
   const tr = Object.keys(st.clues||{});
-  return (tr.length ? '<div class="ps"><h4>Trails</h4>' + tr.map(id => '<div class="rumor"><small>' + (st.clues[id] >= 9 ? 'claimed' : 'open') + '</small><b>' + NC.TRAILS[id].n + '</b> — ' + NC.TRAILS[id].clue + '</div>').join('') + '</div>' : '') +
+  const chs = (st.chapters||[]), cdx = (st.codex||[]);
+  return (chs.length && NC.CHAPTERS ? '<div class="ps"><h4>Chronicle</h4>' + chs.map((c, i) => { const C = NC.CHAPTERS.find(x => x.id === c.id); return C ? '<div class="rumor"><small>Chapter ' + (i+1) + ' · age ' + c.age + '</small><b>' + C.t + '</b></div>' : ''; }).join('') + '</div>' : '') +
+    (cdx.length && NC.CODEX ? '<div class="ps"><h4>Codex</h4>' + cdx.map(id => NC.CODEX[id] ? '<details class="cdx"><summary>' + NC.CODEX[id].n + '</summary><p>' + NC.CODEX[id].long + '</p></details>' : '').join('') + '</div>' : '') +
+    (tr.length ? '<div class="ps"><h4>Trails</h4>' + tr.map(id => '<div class="rumor"><small>' + (st.clues[id] >= 9 ? 'claimed' : 'open') + '</small><b>' + NC.TRAILS[id].n + '</b> — ' + NC.TRAILS[id].clue + '</div>').join('') + '</div>' : '') +
     '<div class="ps"><h4>The world moves</h4>' + (st.rumors.slice(0,10).map(r => '<div class="rumor"><small>' + r.when + '</small>' + r.t + '</div>').join('') || '<div class="rumor">You have heard nothing yet.</div>') + '</div>' +
     '<div class="ps"><h4>Your life so far</h4>' + st.journal.slice().reverse().map(j => '<div class="rumor"><small>age ' + j.age + '</small>' + (j.text || j.t || '') + '</div>').join('') + '</div>';
 };

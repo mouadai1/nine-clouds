@@ -98,3 +98,17 @@ What *Path of Martial Arts (IF)* does best, and how it is used here:
 - **Save to disk** — already added.
 
 Avoided on purpose (players' complaints there): grinding a scarce resource for everything, money sinks that make fights a net loss, and deaths you cannot understand. Every death here says exactly what killed you.
+
+## v8 — The storyteller
+
+Feedback: the game had systems but no storytelling — no perspective, no flow, no world being described. v8 adds a narrator layer (`js/narrator.js`):
+- **Perspective.** You live the story in the second person. A storyteller who knows how it ends speaks in italics: at chapter openings, at first arrivals, in codex asides, and in the closing word at death.
+- **Chapters.** A life is cut into chapters at its turning points (The Stone, What the Stone Said, The Road Out, The Gate, Blood on the Hands, The Ling Qi Layer, The Fall, The Wider World, The Xuan Qi Layer, Roots, The Fall of Yun Hai, The Middle of the Road, Beyond the Border, The Long Evening). Each opens with a title card, a storyteller paragraph written from your state, and a short chronicle of what happened since the last chapter. The Chronicle is kept under World.
+- **An ambition.** The night after the stone you swear what your life is for (raise your family's name, become the strongest, answer to no one, keep your people safe, find out what you really are). The narration returns to it, chapters remember it, and the storyteller judges it when you die.
+- **Places that are described.** Every place has an arrival passage on your first visit, and sights, sounds and people that the hub draws on. Season and weather change every month.
+- **A hub that reads like a page.** Season, weather and a detail of the place; then what is weighing on you (poison, a bottleneck, an enemy, an exam, your family, your vow); then how people see you. If you just came out of something, it begins there ("You come out of seclusion stiff and clear-headed…").
+- **Actions are narrated.** Cultivation describes where you sit, how the season's Qi feels, your spirit, how near the next layer is, and what your mind keeps going back to (the last fight you lost or won, your vow). Breakthroughs and failures are described. Roads between places are described, by kind of road.
+- **Recurring scenes remember.** The second, third and later sect exams and clan meetings open differently. Rejections now tell you why.
+- **A codex** of the world unlocks as you meet it (Xue Yue, spirits, realms, sects, purity stones, Dao and intent, the Holy Courtyard, Mo Yue, beasts).
+- **Previously…** When you come back to a saved life, the storyteller reminds you where you were and what happened last.
+- People are given faces (build, features, a detail).

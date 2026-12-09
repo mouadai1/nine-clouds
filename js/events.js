@@ -96,7 +96,7 @@ NC.doTesting = function(st){
   if(q.id === 'crippled') NC.deed(st,'crippled');
   if(st.spirit.blood && !st.spirit.shownAs) NC.deed(st,'blood_spirit');
   if(q.mult >= 1.4 && !st.spirit.shownAs) st.rep += 2;
-  NC.note(st, 'Showed a ' + (st.spirit.shownAs ? 'Common ' + NC.shownSpirit(st).n : q.name + ' ' + sp.n) + ' at the stone.');
+  NC.note(st, (function(w){ return 'Showed ' + (/^[AEIOU]/.test(w) ? 'an ' : 'a ') + w; })(st.spirit.shownAs ? 'Common ' + NC.shownSpirit(st).n : q.name + ' ' + sp.n) + ' at the stone.');
 };
 NC.SC.reveal = st => {
   const shown = NC.shownSpirit(st), q = st.spirit.shownAs ? NC.QUALITIES[1] : NC.qualOf(st), F = NC.famOf(st);
@@ -374,7 +374,7 @@ NC.act.cultivate = function(st, months){
   if(r.pillsUsed) body.push(SYS('Consumed ' + r.pillsUsed + ' Qi-gathering pill' + (r.pillsUsed>1?'s':'') + '.'));
   if(r.reached) body.push(SYS('<b>Your Qi has reached a bottleneck.</b> A breakthrough is possible.', 'boon'));
   else body.push(SYS('Progress to the next layer: <b>' + Math.round(st.prog/NC.need(st)*100) + '%</b> (+' + r.gainPct + '%).'));
-  if(!r.reached && months >= 3 && r.gainPct < 25) body.push(P('Some people in this city gained a layer in that time. You are not those people, and nobody has explained why.'));
+  if(!r.reached && months >= 3 && r.gainPct < 25 && st.flags.slowNote !== st.year && (st.flags.slowNote = st.year)) body.push(P('Some people ' + (NC.place(st).sect ? 'on this mountain' : NC.place(st).city ? 'in this city' : 'your age') + ' gained a layer in that time. You are not those people, and nobody has explained why.'));
   if(st.hidden.flaw === 'scattered' && months >= 6 && !st.known.flaw){ st.known.flaw = true; body.push(SYS('Halfway through, your focus came apart and would not come back together. <b>Flaw discovered: Scattered focus.</b>','warn')); }
   NC.show(months >= 6 ? 'Closed Doors' : 'Seclusion', body);
 };
@@ -1067,7 +1067,11 @@ NC.AFTER.recruit = function(st, res){
     st.items.qi_pill += 2; NC.note(st, 'Entered the ' + S.n + ' as an outer disciple at ' + st.age + '.');
     body.push(P('An examiner writes your name on a different list from the others. A steward hands you grey robes and a token.'), SYS('<b>Accepted into the ' + S.n + ' as an outer disciple.</b> Faster cultivation, a pill stipend, missions, the pavilion, and the ranking.','boon'));
   } else {
-    body.push(P('"Next year, perhaps," the examiner says, already looking at the next child.'), SYS('Rejected. The gate opens again next spring' + (st.age >= 20 ? ', though you are nearly too old' : '') + '.','warn'));
+    const gap = S.bar - score, parts = {cultivation:NC.tier(st.realm,st.layer)*6, talent:st.hidden.potential*2.4 + NC.qualOf(st).mult*16, fight:(res.outcome==='win'?24:0)};
+    const weakest = parts.fight === 0 ? 'fight' : parts.cultivation < 40 ? 'cultivation' : 'talent';
+    const why = {fight:'"The stone was not the problem," the examiner says. "Losing was."', cultivation:'"Your talent is ' + T.n.toLowerCase() + ', but your cultivation is shallow for your age," the examiner says. "Come back with more layers under you."', talent:'"You fought well," the examiner says, not unkindly. "But the ' + S.n + ' feeds talent, and the stone did not say enough."'}[weakest];
+    body.push(P(why), P(gap <= 10 ? 'You were close. You can tell from the way the examiner hesitates before writing.' : 'It was not close, and nobody pretends it was.'),
+      SYS('Rejected by the ' + S.n + '. The gates open again next spring' + (st.age >= 20 ? ', though you are nearly too old' : '') + '. Some sects ask less than others.','warn'));
   }
   return NC.show('The Examination', body);
 };
