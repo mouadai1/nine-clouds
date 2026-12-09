@@ -613,7 +613,7 @@ NC.recordLife = function(st){
     peak:NC.realmName(st.realm, st.layer), cause:st.cause, deeds:st.deeds.slice(),
     latent:NC.latentOf(st).name, flaw:NC.flawOf(st).name, potential:st.hidden.potential,
     physique:NC.physOf(st).n, blood: st.blood ? NC.BLOOD_STRENGTH[st.blood.strength] + ' ' + NC.BLOOD_SPIRITS[st.blood.id].n : null,
-    adopted: st.adopted ? st.adopted.line : null, karma: st.karma, kills: st.kills, title: NC.title ? NC.title(st) : null, reinc: st.reinc ? st.reinc.count : 0, when:new Date().toISOString().slice(0,10)
+    adopted: st.adopted ? st.adopted.line : null, karma: st.karma, kills: st.kills, title: NC.title ? NC.title(st) : null, reinc: st.reinc ? st.reinc.count : 0, diff: st.diff || 'mortal', traits:(st.traits||[]).slice(), when:new Date().toISOString().slice(0,10)
   });
   if(L.length > 60) L.length = 60;
   NC.store.set(NC.LIVES_KEY, JSON.stringify(L));

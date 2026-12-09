@@ -145,6 +145,7 @@ UI.page = function(kind){
       <div class="kicker">About</div><h2 class="page-h">Canon, interpretation, mechanics</h2>
       <p>A non-commercial fan work set in the world of <i>Peerless Martial God</i> by Jing Wu Hen. All prose in the game is original.</p>
       <div class="box"><b>Canon</b> (chapters 1–99 and the Peerless Martial God fan wiki): blood spirits of the Duan, Yue and Na Lan; physiques including Fire, Phoenix, Celestial, Celestial Dragon, Brutal Dragon and the King bodies; Martial Intent levels 1–9 and the common / uncommon / rare energies; technique tiers Yellow → Profound with the 25% rule for unsuited techniques; the Star Pavilion; Ling Qi lifespan 150 and Xuan Qi 200; the Qi → Ling Qi → Xuan Qi → Sky Qi ladder; martial spirits of weapon, nature and beast kinds; forces including sword force, borrowing the elements' force, and unity force; ordinary and Ling-level ferocious beasts; silver coins; Xue Yue Country, Yangzhou City, the Imperial City, Duan Ren City, Black Wind Mountain, Snow Village, Xue Ying, Nine Frost; the Lin, Na Lan, Gu, Qiu, Wen and Duan clans; the Yun Hai, Hao Yue, Qing Yi and Mo Shou sects; Yun Hai's outer sect, inner court, core disciples, ranking and Life or Death Arena; clans' annual meetings; the Holy Courtyard and the Celestial Academy.</div>
+      <div class="box"><b>Voice, checks and traits</b>: some choices speak in a voice — proud, humble, warm or cold — and who you become decides which words are open to you later. Choices that test you show the attribute, the difficulty and your odds. Live a certain way long enough and you earn a legendary trait. Three people — a rival, a mentor and a healer — have stories that run beside yours and remember what you did. Pick Story, Mortal or Heaven-Defying difficulty when you choose your family.</div>
       <div class="box"><b>Bonds and consequence</b>: friends warn you of plots, fight beside you, ask for help, and can buy you out of slavery; acquaintances with little loyalty can sell you out. Bitter rivals become enemies, and enemies go after your family. End feuds with silver, stones, a powerful mediator or a champion's duel (People → Feuds). Renown brings challengers, banquets, marriage offers and disciples; infamy brings the righteous and closed doors; good deeds come back to you. Clear your name, found a house, become an elder, travel beyond Xue Yue, and at death continue as your heir.</div>
       <div class="box"><b>Age and the power structure</b>: the world opens in circles (town, sects, Xue Yue, beyond). Higher realms are known by name; what they mean stays hidden until you witness one. The Power tab shows the map, who rules whom, your rank in each circle, and how you compare with your generation. Doors meant for the young (sect entrance at 21, the Academy at 24, the Death Game at 30, the ranking at 35) close for good.</div>
       <div class="box"><b>Chapters 99–500</b>: the Celestial Academy's three categories, the Holy Courtyard, the eight high officials, the Prisoner Arena and slave marks, purity stones and the Auction Square, Mo Yue at the Duan Ren Border and the Chi Xie troops, marquises with fiefs, the Death Game and the Great Competition, the Wan Shou, Hao Yue, Luo Xia sects and the Ice and Snow Mountain Village, Surplus Souls, New Body Reincarnation, crippled cultivation, poison, and the fall of Yun Hai.</div>
@@ -197,7 +198,7 @@ UI.page = function(kind){
 };
 
 /* ---------------- background selection ---------------- */
-UI.toBg = function(carry){ UI.cr = {step:1, birth:null, fam:null, line:'main', carry: carry || null}; UI.to('bg', UI.drawCreator); };
+UI.toBg = function(carry){ UI.cr = {step:1, birth:null, fam:null, line:'main', carry: carry || null, diff:(UI.cr && UI.cr.diff) || 'mortal'}; UI.to('bg', UI.drawCreator); };
 UI.drawCreator = function(){
   const cr = UI.cr, list = $('bg-list'); list.innerHTML = '';
   const steps = '<div class="steps"><i class="on"></i><i class="' + (cr.step >= 2 ? 'on' : '') + '"></i></div>';
@@ -232,6 +233,13 @@ UI.drawCreator = function(){
     };
     list.appendChild(el);
   });
+  if(NC.DIFFS){
+    cr.diff = cr.diff || 'mortal';
+    const dv = document.createElement('div'); dv.className = 'diff-pick';
+    dv.innerHTML = '<div class="dp-h">Difficulty</div>' + NC.DIFFS.map(d => '<button data-d="' + d.id + '" class="' + (cr.diff === d.id ? 'on' : '') + '"><b>' + d.n + '</b><small>' + d.d + '</small></button>').join('');
+    dv.querySelectorAll('button').forEach(b => b.onclick = () => { cr.diff = b.dataset.d; dv.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+    list.appendChild(dv);
+  }
   $('bg-go').textContent = 'Roll the dice'; $('bg-go').disabled = !cr.fam;
   $('bg-go').onclick = () => cr.fam && UI.begin();
   $('bg-random').onclick = () => { const opts = NC.optionsFor(cr.birth); cr.fam = opts[Math.floor(Math.random()*opts.length)].id; cr.line = Math.random() < 0.5 ? 'main' : 'branch'; UI.begin(); };
@@ -241,6 +249,8 @@ UI.begin = function(){
   const st = NC.newLife({birth:cr.birth, fam:cr.fam, line:cr.line});
   if(cr.carry && cr.carry.how === 'heir' && NC.applyHeir) NC.applyHeir(st, cr.carry);
   else if(cr.carry && NC.applyCarry){ NC.applyCarry(st, cr.carry); if(cr.carry.how === 'demonic'){ /* the price of the demonic road */ st.hidden.luck = Math.max(1, st.hidden.luck - 4); } }
+  st.diff = cr.diff || 'mortal'; if(st.diff === 'story') st.items.life_jade = (st.items.life_jade||0) + 1;
+  st.temper = st.temper || {pride:0, warmth:0}; st.visited = [st.birth];
   st.scene = {id:'birth', data:{}};
   UI.to('game', () => { UI.tab('story'); NC.go('birth'); });
 };
@@ -296,8 +306,13 @@ UI.render = function(sc){
       b.className = 'ch' + (c.risk ? ' risk' : '') + (c.back ? ' back' : '');
       if(c.off) b.disabled = true;
       const num = c.back ? '‹' : (++n);
-      b.innerHTML = '<span class="n">' + num + '</span><span class="ct">' + c.t + (c.hint ? '<span class="ch-h">' + c.hint + '</span>' : '') + '</span>' + (c.cost ? '<span class="cost">' + c.cost + '</span>' : '');
-      b.onclick = () => UI.choose(c.fn);
+      const locked = c.need && NC.needMet && !NC.needMet(NC.cur, c.need);
+      if(locked) b.disabled = true;
+      const badges = (c.voice ? '<span class="vb v-' + c.voice + '">' + c.voice + '</span>' : '') +
+        (c.check && NC.checkOdds ? '<span class="cb">' + NC.ATTR_N[c.check.a] + ' ' + c.check.dc + ' · ' + Math.round(NC.checkOdds(NC.cur, c.check.a, c.check.dc)*100) + '%</span>' : '') +
+        (c.need ? '<span class="cb' + (locked ? ' lk' : '') + '">' + (locked ? 'Needs ' : '') + NC.needText(c.need) + '</span>' : '');
+      b.innerHTML = '<span class="n">' + num + '</span><span class="ct">' + c.t + (badges ? '<span class="badges">' + badges + '</span>' : '') + (c.hint ? '<span class="ch-h">' + c.hint + '</span>' : '') + '</span>' + (c.cost ? '<span class="cost">' + c.cost + '</span>' : '');
+      b.onclick = () => UI.choose(() => { if(c.voice && NC.voice) NC.voice(NC.cur, c.voice); c.fn(); });
       cv.appendChild(b);
     });
   }
@@ -435,7 +450,12 @@ UI.p_self = function(st){
       '<div class="row' + (st.talentKnown ? '' : ' unk') + '"><span>Talent</span><b>' + NC.talentLabel(st) + '</b></div>' +
       '<div class="row' + (st.physKnown ? '' : ' unk') + '"><span>Physique</span><b>' + (st.physKnown ? (NC.physOf(st).n || 'ordinary') : 'unknown') + '</b></div>' +
       '<div class="row unk"><span>Fortune</span><b>unknown</b></div></div>' +
+    ((st.traits||[]).length ? '<div class="ps"><h4>Traits</h4>' + st.traits.map(id => { const T = NC.TRAITS[id]; return '<div class="rumor"><small>' + Object.keys(T.bonus).map(a => NC.ATTR_N[a] + ' +' + T.bonus[a]).join(' · ') + '</small><b>' + T.n + '</b> — ' + T.d + '</div>'; }).join('') + '</div>' : '') +
+    (NC.ARC_INFO && st.arcs ? '<div class="ps"><h4>Threads</h4>' + Object.keys(NC.ARC_INFO).filter(k => st.arcs[k] && st.arcs[k].stage > 0).map(k => { const I = NC.ARC_INFO[k], A = st.arcs[k], n = A.id ? NC.person(st, A.id) : null;
+      return '<div class="rumor"><small>' + I.n + ' · ' + Math.min(A.stage, I.steps.length) + ' / ' + I.steps.length + (n && !n.alive ? ' · dead' : '') + '</small><b>' + (n ? esc(n.name) : I.who) + '</b> — ' + I.steps.slice(0, A.stage).join(' → ') + (A.stage < I.steps.length && (!n || n.alive) ? ' → …' : '') + '</div>'; }).join('') + '</div>' : '') +
     '<div class="ps"><h4>Who you have become</h4>' +
+      (NC.voiceWords ? '<div class="row"><span>Your voice</span><b>' + NC.voiceWords(st) + '</b></div>' : '') +
+      '<div class="row"><span>Difficulty</span><b>' + ((NC.DIFFS||[]).find(d => d.id === (st.diff||'mortal')) || {n:'Mortal'}).n + '</b></div>' +
       (NC.title(st) ? '<div class="row"><span>Known as</span><b>' + NC.title(st) + '</b></div>' : '') +
       '<div class="row"><span>Alignment</span><b>' + NC.KARMA_WORDS(st.karma) + '</b></div>' +
       '<div class="row"><span>Renown</span><b>' + st.rep + '</b></div>' +

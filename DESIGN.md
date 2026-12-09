@@ -81,3 +81,20 @@ Bonds and standing:
 - Feuds end by blood price, stones, a mediator stronger than them, or their champion — or they simply yield once you are far stronger.
 - Prestige (standing + renown − infamy) sets your seat at banquets, marriage offers, how magistrates treat you, and retainer pay. Commoners who get famous meet noble scorn.
 - Renown brings challengers. Infamy and cruelty bring the righteous, demonic recruiters, and shut doors. Good deeds come back as kindness and clues.
+
+## v7 — Voice, checks, traits and arcs (inspired by Path of Martial Arts)
+
+What *Path of Martial Arts (IF)* does best, and how it is used here:
+- **It tells you what a choice needs.** Players there quote exact stat checks ("30 Vitality, then 30 Perception"). Here, choices that test you show the attribute, the difficulty and your odds, e.g. `Comprehension 13 · 50%`. Passing checks can raise that attribute.
+- **Your character's attitude is part of the story.** Its proud "evil path" dialogue is a favourite. Here, choices can carry a voice (proud, humble, warm, cold). Your voice builds up over a life, shows under Self, unlocks traits, and gates some later lines (only someone cold enough can do certain things).
+- **Legendary traits.** It has traits like Paragon of Virtue and Demonic Overlord. Here there are ten earned traits (Paragon of Virtue, Demonic Overlord, Unbroken, Blood-Forged, Silver Tongue, Overbearing, Still Water, Prodigy of a Generation, Wanderer, Beloved), each with a scene and permanent attribute gains.
+- **Named people with stories that remember you.** Its strongest feature is its authored cast and choices that come back. Here there are three arcs, played alongside the procedural world:
+  - *The Rival* (Xu): a street confrontation → the tournament → hunted after a clan betrayal → repaid as a sworn rival, or back from the dead for revenge.
+  - *The Mentor* (Old Bai): a beggar you can feed, insult or notice → one question (truth or lie; he may catch you) → three months of teaching (less if you lied) → his death: avenge him, take in his last student, or rob him.
+  - *The Healer* (Su Ning): she saves you → her village → her past in a demonic sect comes for her: protect her, run with her, or step aside. If she stays, she cures poisons and speeds healing.
+  Every branch of every arc is played by `tools/arcs.js` (180 paths, fights forced both ways).
+- **Difficulty modes.** Story, Mortal and Heaven-Defying, picked when you choose your family.
+- **A world that reacts to your strength.** Hub text now notices whether you are far ahead of or behind your generation.
+- **Save to disk** — already added.
+
+Avoided on purpose (players' complaints there): grinding a scarce resource for everything, money sinks that make fights a net loss, and deaths you cannot understand. Every death here says exactly what killed you.

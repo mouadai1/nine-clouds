@@ -4,7 +4,7 @@ const root=process.argv[2], N=+process.argv[3]||200, strat=process.argv[4]||'car
 const ctx={console, Math, Date, JSON, Object, Array, String, Number, setTimeout:()=>{}, btoa:s=>Buffer.from(s,'binary').toString('base64'), atob:s=>Buffer.from(s,'base64').toString('binary'), escape, unescape, encodeURIComponent, decodeURIComponent};
 ctx.window=ctx; ctx.localStorage={_:{},getItem(k){return this._[k]??null},setItem(k,v){this._[k]=String(v)},removeItem(k){delete this._[k]}};
 vm.createContext(ctx);
-for(const f of ['data','engine','combat','events','world','structure','fates']) vm.runInContext(fs.readFileSync(root+'/js/'+f+'.js','utf8'), ctx, {filename:f+'.js'});
+for(const f of ['data','engine','combat','events','world','structure','fates','story']) vm.runInContext(fs.readFileSync(root+'/js/'+f+'.js','utf8'), ctx, {filename:f+'.js'});
 const NC=ctx.NC;
 let cur=null, errors={};
 NC.go=(id,data)=>{ const st=NC.cur; st.scene={id,data:data||{}}; try{ cur=NC.SC[id](st,data||{}); }catch(e){ errors[id+': '+e.message]=(errors[id+': '+e.message]||0)+1; cur=NC.SC.hub(st);} };
@@ -37,7 +37,7 @@ const pickChoice=(sc,st)=>{
     if(r<0.96 && !st.sect && st.place!=='yangzhou') return T('Travel').fn;
     return T('People').fn;
   }
-  let ch=sc.choices.filter(c=>!c.off && (!c.cond||c.cond()));
+  let ch=sc.choices.filter(c=>!c.off && (!c.cond||c.cond()) && (!c.need||NC.needMet(st,c.need)));
   if(strat!=='random'){
     const id=st.scene.id;
     if(id==='breakthrough'){ const pill=ch.find(c=>/pill/.test(c.t)); const cons=ch.find(c=>/Consolidate/.test(c.t)); return (cons||pill||ch[0]).fn; }

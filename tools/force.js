@@ -2,7 +2,7 @@
 const fs=require('fs'), vm=require('vm'); const root=process.argv[2];
 const ctx={console, Math, Date, JSON, Object, Array, String, Number, setTimeout:()=>{}, btoa:s=>Buffer.from(s,'binary').toString('base64'), atob:s=>Buffer.from(s,'base64').toString('binary'), escape, unescape, encodeURIComponent, decodeURIComponent};
 ctx.window=ctx; ctx.localStorage={_:{},getItem(k){return this._[k]??null},setItem(k,v){this._[k]=String(v)},removeItem(k){delete this._[k]}};
-vm.createContext(ctx); for(const f of ['data','engine','combat','events','world','structure','fates']) vm.runInContext(fs.readFileSync(root+'/js/'+f+'.js','utf8'), ctx, {filename:f+'.js'});
+vm.createContext(ctx); for(const f of ['data','engine','combat','events','world','structure','fates','story']) vm.runInContext(fs.readFileSync(root+'/js/'+f+'.js','utf8'), ctx, {filename:f+'.js'});
 const NC=ctx.NC; let cur=null; const errors={}; let n=0;
 NC.go=(id,data)=>{ const st=NC.cur; st.scene={id,data:data||{}}; try{ cur=NC.SC[id](st,data||{}); }catch(e){ errors['render '+id+': '+e.message]=1; cur=null; } };
 NC.ui={toMenu(){}, copyEpitaph(){}, toBg(c){ NC.cur.scene={id:'death'}; if(c){ const st=NC.newLife({birth:'yangzhou',fam:'commoner',line:'main'}); (c.how==='heir'?NC.applyHeir:NC.applyCarry)(st,c); } }};

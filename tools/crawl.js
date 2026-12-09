@@ -5,7 +5,7 @@ const root=process.argv[2]||'/home/claude/nine-clouds', LIVES=+process.argv[3]||
 const ctx={console, Math, Date, JSON, Object, Array, String, Number, setTimeout:()=>{}, btoa:s=>Buffer.from(s,'binary').toString('base64'), atob:s=>Buffer.from(s,'base64').toString('binary'), escape, unescape, encodeURIComponent, decodeURIComponent};
 ctx.window=ctx; ctx.localStorage={_:{},getItem(k){return this._[k]??null},setItem(k,v){this._[k]=String(v)},removeItem(k){delete this._[k]}};
 vm.createContext(ctx);
-const files=['data','engine','combat','events','world','structure'].concat(fs.existsSync(root+'/js/fates.js')?['fates']:[]);
+const files=['data','engine','combat','events','world','structure','fates','story'];
 for(const f of files) vm.runInContext(fs.readFileSync(root+'/js/'+f+'.js','utf8'), ctx, {filename:f+'.js'});
 const NC=ctx.NC;
 let cur=null; const errors={}, seen={}, zero={}, noop={}, trans={};
@@ -17,7 +17,7 @@ function options(st){
   if(st.fight){ return NC.movesFor(st).filter(m=>!m.off).map(m=>({label:'move:'+m.id, fn:()=>NC.combatChoose(st,m.id)})); }
   if(!cur) return [];
   if(cur.tiles) return cur.tiles.map(t=>({label:'tile:'+t.t, fn:t.fn}));
-  return (cur.choices||[]).filter(c=>!c.off).map(c=>({label:c.t, fn:c.fn, risk:c.risk, back:c.back}));
+  return (cur.choices||[]).filter(c=>!c.off && (!c.need||NC.needMet(NC.cur,c.need))).map(c=>({label:c.t, fn:c.fn, risk:c.risk, back:c.back}));
 }
 function allChoices(){ return cur && cur.choices ? cur.choices : []; }
 const snap=st=>JSON.stringify(st);

@@ -352,3 +352,17 @@ body[data-tab]:not([data-tab="story"]) .ptabs{display:none}
 #s-splash{justify-content:center;overflow-y:auto}
 .sp-credits{position:relative!important;bottom:auto!important;margin-top:42px}
 @media (max-height:700px){.sp-logo{width:min(44vw,170px)}.sp-credits{margin-top:24px}}
+
+/* ---------- voice, checks, difficulty ---------- */
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.vb,.cb{font-family:var(--sans);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--line2);color:var(--ink2);border-radius:2px}
+.vb.v-proud{color:#e0a35a;border-color:#6b4a24}.vb.v-humble{color:#9bb7a8;border-color:#35514a}.vb.v-warm{color:#e6b8a0;border-color:#6a4334}.vb.v-cold{color:#9fb3c8;border-color:#34465a}
+.cb{color:var(--gold);border-color:var(--gold-d)}
+.cb.lk{color:var(--ink3);border-color:var(--line2)}
+.diff-pick{grid-column:1/-1;margin-top:14px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.diff-pick .dp-h{grid-column:1/-1;font-family:var(--sans);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3)}
+.diff-pick button{background:var(--bg2);border:1px solid var(--line2);color:var(--ink2);text-align:left;padding:10px 12px;cursor:pointer;font-family:var(--serif)}
+.diff-pick button b{display:block;color:var(--ink);font-size:17px;font-weight:500}
+.diff-pick button small{font-size:13px;line-height:1.4}
+.diff-pick button.on{border-color:var(--gold-d);background:#1f1b12}
+.diff-pick button.on b{color:var(--gold)}
