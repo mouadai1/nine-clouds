@@ -10,8 +10,8 @@ const UI = NC.ui = {};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------------- screens & transitions ---------------- */
-const SCREENS = ['intro','menu','page','bg','game'];
-UI.screen = 'intro';
+const SCREENS = ['splash','intro','menu','page','bg','game'];
+UI.screen = 'splash';
 UI.to = function(name, prep){
   const swap = () => {
     SCREENS.forEach(s => $('s-'+s).hidden = (s !== name));
@@ -28,6 +28,41 @@ UI.to = function(name, prep){
 UI.toast = function(msg){
   const t = $('toast'); t.textContent = msg; t.classList.add('on');
   clearTimeout(UI._tt); UI._tt = setTimeout(() => t.classList.remove('on'), 1700);
+};
+
+/* ---------------- splash: logo, loading, credits ---------------- */
+UI.splash = function(){
+  const g = document.querySelector('.sp-clouds');
+  // nine cloud curls around the ring
+  for(let i = 0; i < 9; i++){
+    const a = (i / 9) * Math.PI * 2 - Math.PI/2, r = 92, x = 120 + Math.cos(a)*r, y = 120 + Math.sin(a)*r;
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M' + (x-9) + ' ' + (y+2) + ' q4 -9 9 -4 q5 -7 10 0 q6 -1 4 6');
+    p.setAttribute('transform', 'rotate(' + (i*40) + ' ' + x + ' ' + y + ')');
+    p.style.animationDelay = (0.5 + i*0.12) + 's';
+    g.appendChild(p);
+  }
+  const msgs = ['Gathering Qi…', 'Carving the measuring stone…', 'Waking the sects of Xue Yue…', 'Counting the clans of Yangzhou…', 'Writing the names of the dead…', 'The stone is ready.'];
+  const fill = $('sp-fill'), msg = $('sp-msg'), enter = $('sp-enter');
+  let p = 0, k = 0, ready = false;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tick = () => {
+    p = Math.min(100, p + (reduce ? 34 : 3 + Math.random()*5));
+    fill.style.width = p + '%';
+    const want = Math.min(msgs.length - 1, Math.floor(p / (100 / (msgs.length - 1))));
+    if(want !== k){ k = want; msg.textContent = msgs[k]; }
+    if(p < 100) UI._st = setTimeout(tick, reduce ? 120 : 90);
+    else { ready = true; msg.textContent = msgs[msgs.length-1]; enter.hidden = false; enter.focus({preventScroll:true}); }
+  };
+  UI._st = setTimeout(tick, reduce ? 50 : 900);
+  const go = () => {
+    if(!ready){ p = 99; return; } // a tap hurries the loading
+    clearTimeout(UI._st);
+    if(NC.store.get('nc-intro-seen')) UI.toMenu();
+    else UI.to('intro', UI.intro);
+  };
+  $('s-splash').onclick = go;
+  enter.onclick = e => { e.stopPropagation(); ready = true; go(); };
 };
 
 /* ---------------- intro ---------------- */
@@ -71,8 +106,9 @@ UI.buildMenu = function(){
   items.push({t:'New Life', s: save ? 'Abandons the current life' : '', fn:()=>{ if(save && !UI._confirmNew){ UI._confirmNew = true; UI.toast('Tap again — the current life will be lost'); setTimeout(()=>UI._confirmNew=false, 2500); return; } NC.clearSave(); UI.toBg(); }});
   items.push({t:'Book of Lives', s: lives.length ? lives.length + ' recorded' : 'Empty', fn:()=>UI.page('lives')});
   items.push({t:'How to Play', s:'', fn:()=>UI.page('howto')});
-  items.push({t:'Save Codes', s:'Move a life between devices', fn:()=>UI.page('record')});
+  items.push({t:'Save & Load', s:'Download, upload or copy a life', fn:()=>UI.page('record')});
   items.push({t:'About', s:'Canon & sources', fn:()=>UI.page('about')});
+  items.push({t:'Credits', s:'', fn:()=>UI.page('credits')});
   const m = $('menu'); m.innerHTML = '';
   items.forEach((it, i) => {
     const b = document.createElement('button');
@@ -125,15 +161,35 @@ UI.page = function(kind){
           <div class="ld">${(l.deeds||[]).map(d => '<span class="pill q-jade">' + esc(NC.DEEDS[d]||d) + '</span>').join('')}</div>
           <div class="lm" style="margin-top:6px">Hidden: ${esc(l.physique || 'ordinary body')}${l.blood ? ' · ' + esc(l.blood) : ''}${l.adopted ? ' · adopted' : ''} · ${esc(l.latent || 'no latent gift')} · ${esc(l.flaw || 'no flaw')} · talent ${l.potential}/20</div></div>`).join('');
     }
+    if(kind === 'credits'){
+      pb.innerHTML = `<div class="kicker">Credits</div><h2 class="page-h">Project Nine Clouds</h2>
+        <p class="lede">A text cultivation RPG set in Xue Yue Country.</p>
+        <div class="box"><b>Game design and direction</b><br>Mouad EL QITANI</div>
+        <div class="box"><b>Source world</b><br><i>Peerless Martial God</i> (Jue Shi Wu Shen) by Jing Wu Hen. Canon here is drawn from chapters 1–500 and the fan wiki, and labelled CANON, INTERP or MECH wherever it appears.</div>
+        <div class="box"><b>Built with</b><br>Claude, by Anthropic — writing, systems and code. Plain HTML, CSS and JavaScript; no trackers; your lives stay in your browser.</div>
+        <div class="box"><b>Fonts</b><br>Cormorant Garamond and EB Garamond.</div>
+        <p style="color:var(--ink3);font-size:13px">An unofficial, non-commercial fan work. Not affiliated with the author, translators or publishers. All rights to <i>Peerless Martial God</i> remain with their owners.</p>`;
+    }
     if(kind === 'record'){
       const save = NC.loadGame();
-      pb.innerHTML = `<div class="kicker">Save codes</div><h2 class="page-h">Carry a life elsewhere</h2>
-        <p class="lede">Progress lives in this browser only. To move a life to another device, copy its code here and paste it there.</p>
-        <h3>This life's code</h3>
+      pb.innerHTML = `<div class="kicker">Save &amp; load</div><h2 class="page-h">Carry a life elsewhere</h2>
+        <p class="lede">Your life is kept in this browser. Download it as a file to back it up or move it to another device, then load that file there.</p>
+        <h3>Save file</h3>
+        <div class="save-row">
+          <button class="btn prime" id="file-down"${save ? '' : ' disabled'}>Download save file</button>
+          <button class="btn" id="file-up">Load a save file</button>
+          <input type="file" id="file-in" accept=".json,.txt,application/json,text/plain" hidden>
+        </div>
+        <p style="color:var(--ink3);font-size:13px;margin-top:0">${save ? 'Saves <b>' + esc(save.st.name) + '</b>, age ' + save.st.age + ', and your Book of Lives.' : 'No life in progress — you can still load one.'}</p>
+        <h3>Save code</h3>
+        <p style="color:var(--ink3);font-size:13px;margin-top:0">If downloads are blocked where you are playing, copy this code instead and paste it on the other device.</p>
         ${save ? '<textarea id="code-out" readonly>' + NC.exportCode(save.st, save.st.scene) + '</textarea><button class="btn" id="code-copy">Copy code</button>' : '<p>No life in progress.</p>'}
         <h3>Load from a code</h3>
         <textarea id="code-in" placeholder="Paste a code beginning NC3:"></textarea><button class="btn prime" id="code-load">Load this life</button>`;
       if(save) $('code-copy').onclick = () => { const t = $('code-out'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => UI.toast('Copied'), () => UI.toast('Select the text and copy it')); };
+      if(save) $('file-down').onclick = () => UI.downloadSave(save);
+      $('file-up').onclick = () => $('file-in').click();
+      $('file-in').onchange = e => { const f = e.target.files && e.target.files[0]; if(f) UI.uploadSave(f); e.target.value = ''; };
       $('code-load').onclick = () => { const o = NC.importCode($('code-in').value); if(!o) return UI.toast('That code is not valid'); NC.saveGame(o.st, o.st.scene); UI.resume(o); };
     }
   });
@@ -427,6 +483,37 @@ UI.p_world = function(st){
     '<div class="ps"><h4>Your life so far</h4>' + st.journal.slice().reverse().map(j => '<div class="rumor"><small>age ' + j.age + '</small>' + (j.text || j.t || '') + '</div>').join('') + '</div>';
 };
 
+/* ---------------- save files ---------------- */
+NC.saveFileFor = save => JSON.stringify({game:'project-nine-clouds', format:1, saved:new Date().toISOString(), name:save.st.name, age:save.st.age,
+  realm: save.st.realm ? NC.realmName(save.st.realm, save.st.layer) : 'unawakened', code:NC.exportCode(save.st, save.st.scene), lives:NC.lives()}, null, 1);
+NC.readSaveFile = function(text){
+  text = String(text || '').trim();
+  if(text.startsWith('NC3:')) return {o:NC.importCode(text), lives:null};
+  try { const j = JSON.parse(text); if(j && j.code) return {o:NC.importCode(j.code), lives:Array.isArray(j.lives) ? j.lives : null}; } catch(e){}
+  return {o:null, lives:null};
+};
+UI.downloadSave = function(save){
+  const safe = String(save.st.name).normalize('NFKD').replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/\s+/g,'-') || 'life';
+  const name = 'NineClouds-' + safe + '-age' + save.st.age + '-' + new Date().toISOString().slice(0,10) + '.json';
+  try {
+    const blob = new Blob([NC.saveFileFor(save)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    UI.toast('Save file downloaded');
+  } catch(e){ UI.toast('Download blocked here — use the save code below'); }
+};
+UI.uploadSave = function(file){
+  const r = new FileReader();
+  r.onload = () => {
+    const {o, lives} = NC.readSaveFile(r.result);
+    if(!o) return UI.toast('That file is not a Nine Clouds save');
+    if(lives){ const have = NC.lives(), keys = new Set(have.map(l => l.name + '|' + l.when + '|' + l.age)); lives.forEach(l => { if(!keys.has(l.name + '|' + l.when + '|' + l.age)) have.push(l); }); NC.store.set(NC.LIVES_KEY, JSON.stringify(have)); }
+    NC.saveGame(o.st, o.st.scene); UI.toast('Loaded ' + o.st.name); UI.resume(o);
+  };
+  r.onerror = () => UI.toast('Could not read that file');
+  r.readAsText(file);
+};
+
 /* ---------------- epitaph ---------------- */
 UI.copyEpitaph = function(st){
   const text = st.name + ' — ' + st.famName + ', ' + NC.qualOf(st).name + ' ' + NC.spiritOf(st).n + '. ' + st.cause + ' Deeds: ' + (st.deeds.map(d => NC.DEEDS[d]).join('; ') || 'none') + '. (Project Nine Clouds)';
@@ -458,6 +545,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if(UI.screen === 'intro' && (e.key === 'Enter' || e.key === ' ')) $('s-intro').click();
+  if(UI.screen === 'splash' && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); $('s-splash').click(); }
   if(UI.screen !== 'game' || !$('sheet').hidden) return;
   if(e.key === 'Escape'){ $('sheet').hidden = false; return; }
   const n = parseInt(e.key, 10);
@@ -467,4 +555,4 @@ document.addEventListener('keydown', e => {
   }
 });
 
-UI.intro();
+UI.splash();

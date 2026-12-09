@@ -12,13 +12,38 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="css/style.css"/>
 </head>
-<body data-screen="intro">
+<body data-screen="splash">
 
 <div id="veil"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<!-- ======================= SPLASH / LOADING / CREDITS ======================= -->
+<section id="s-splash" class="screen">
+  <div class="sp-wrap">
+    <svg class="sp-logo" viewBox="0 0 240 240" aria-hidden="true">
+      <defs>
+        <radialGradient id="spGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d0aa52" stop-opacity=".22"/><stop offset="1" stop-color="#d0aa52" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="120" cy="120" r="118" fill="url(#spGlow)"/>
+      <circle class="sp-ring" cx="120" cy="120" r="92" fill="none" stroke="#d0aa52" stroke-width="1.2"/>
+      <circle class="sp-ring r2" cx="120" cy="120" r="100" fill="none" stroke="#6b5524" stroke-width=".8" stroke-dasharray="2 6"/>
+      <g class="sp-clouds" fill="none" stroke="#d0aa52" stroke-width="1.6" stroke-linecap="round"></g>
+      <text class="sp-glyph" x="120" y="133" text-anchor="middle">九霄</text>
+    </svg>
+    <h1 class="sp-title">Project Nine Clouds</h1>
+    <div class="sp-sub">A cultivation life in Xue Yue Country</div>
+    <div class="sp-load"><div class="sp-bar"><i id="sp-fill"></i></div><div class="sp-msg" id="sp-msg">Gathering Qi…</div></div>
+    <button class="sp-enter" id="sp-enter" hidden>Touch to enter</button>
+  </div>
+  <div class="sp-credits" id="sp-credits">
+    <div>Based on <i>Peerless Martial God</i> by Jing Wu Hen</div>
+    <div>Game design · <b>Mouad EL QITANI</b> &nbsp;·&nbsp; Built with Claude</div>
+    <div class="sp-fine">An unofficial fan work. Not affiliated with the author or publishers.</div>
+  </div>
+</section>
+
 <!-- ======================= INTRO ======================= -->
-<section id="s-intro" class="screen">
+<section id="s-intro" class="screen" hidden>
   <button class="skip" id="intro-skip">Skip ›</button>
   <div class="intro-lines" id="intro-lines"></div>
   <div class="intro-title" id="intro-title">
@@ -52,7 +77,7 @@
       <div class="sub">Xue Yue Country · One life · No reloads</div>
     </div>
     <nav class="menu" id="menu" aria-label="Main menu"></nav>
-    <div class="menu-foot">A fan work set in the world of <i>Peerless Martial God</i> · canon confined to chapters 1–99</div>
+    <div class="menu-foot">A fan work set in the world of <i>Peerless Martial God</i> · canon from chapters 1–500</div>
   </div>
 </section>
 
@@ -112,7 +137,7 @@
     <div class="sheet-card">
       <h3>Paused</h3>
       <button class="btn" id="sh-resume">Resume</button>
-      <button class="btn" id="sh-record">Save code</button>
+      <button class="btn" id="sh-record">Save &amp; load</button>
       <button class="btn" id="sh-menu">Main menu</button>
       <button class="btn danger" id="sh-abandon">Abandon this life</button>
     </div>
