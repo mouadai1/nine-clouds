@@ -61,3 +61,23 @@ Simulator: `node sim.js <repo> <lives> careful|random` (kept outside the repo).
 - **Hard age gates (INTERP, the novel gives no numbers):** sect entrance by 21, the Academy by 24, the Death Game and Great Competition by 30, the sect ranking by 35. No exceptions.
 - **The Power tab:** a map of the circles (where you are, how far your reach extends), your rank in each circle, the realm ladder, a tree of who rules whom, and the doors of your youth.
 - Time passes at the same pace for your whole life.
+
+## v6 — Bonds, standing and consequence (found by crawling the game)
+
+A crawler (`tools/crawl.js`) snapshots states from many lives, tries every choice from each, and plays 21 scenario lives (crippled, slave, wanted, poisoned, late bloomer, after Yun Hai's fall, Xuan and Tian Qi late game, demonic, saintly, famous, marquis, official, alone, each sect, assassin, courtyard, broke). `tools/force.js` forces every scene and choice from prepared states.
+
+Dead ends it found and how they were opened:
+- **Slavery** had no way out without winning fights → labour for trust, buy yourself out with stones, plot a revolt with a fellow slave, or be ransomed by someone who loves you.
+- **Wanted** never ended (infamy never fell) → infamy fades each crime-free year; pay off the bounty, buy the warrant, serve at the border for amnesty, have someone respected vouch, or lie low.
+- **Late game** (Xuan Qi and above) had nothing new → Legacy: found your own house, recruit members, become a sect elder, write a manual, go beyond Xue Yue toward Tian Qi.
+- **Sectless adults** → rogue cultivator work: caravan contracts, bounties, serving a noble house, hiring a teacher.
+- **Death** → besides replaying and reincarnating, continue as your heir (a disciple or your house), inheriting half your wealth, your manuals if you wrote them — and your enemies.
+- Fixed: other sects never triggered sect events; sect texts said Yun Hai for every sect; the life journal showed "undefined"; a spar or exam could kill you through wounds.
+
+Bonds and standing:
+- Every person has a hidden loyalty. Friends warn you of plots, stand with you in attacks, ask for help (silver, a fight, pills) and remember whether you came. Low-loyalty acquaintances can sell you out.
+- Sworn siblings and dao companions from deep bonds. Disciples who rise and carry your name, or betray you.
+- Bitter rivals become active enemies. Enemies with blood feuds go after your family.
+- Feuds end by blood price, stones, a mediator stronger than them, or their champion — or they simply yield once you are far stronger.
+- Prestige (standing + renown − infamy) sets your seat at banquets, marriage offers, how magistrates treat you, and retainer pay. Commoners who get famous meet noble scorn.
+- Renown brings challengers. Infamy and cruelty bring the righteous, demonic recruiters, and shut doors. Good deeds come back as kindness and clues.

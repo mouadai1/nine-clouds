@@ -269,6 +269,7 @@ NC.settleFight = function(st){
   if(st.hidden.latent === 'iron_marrow' && inj >= 4){ inj -= 2; if(!st.known.latent){ st.known.latent = true; res.ironMarrow = true; } }
   if(st.hidden.flaw === 'brittle' && inj >= 2){ inj += 1; if(!st.known.flaw){ st.known.flaw = true; res.brittle = true; } }
   st.injury = NC.clamp(st.injury + inj, 0, 10);
+  if(!foe.lethal && st.injury >= 10) st.injury = 9; // a spar or exam stops before it kills; it can still leave you crippled by wounds
   if(st.injury >= 10 && !st.dead){ NC.kill(st, 'Your wounds from the fight with ' + (foe.name||'the beast') + ' did not close.'); res.died = true; }
   res.injury = inj;
   st.fight = null;

@@ -213,7 +213,7 @@ NC.SC.rebuild = st => {
   return {title:'Rebuilding', body:[P('A shattered dantian does not mend itself. Something has to be done to it.'), SYS('Marrow-reforging pills are sold at the Auction Square in the Imperial City, for purity stones. Inheritances sometimes hold them.')], choices:ch};
 };
 NC.rebuilt = function(st, how){
-  const c = st.status.crippled; st.status.crippled = false;
+  const c = st.status.crippled || {realm:st.realm, layer:st.layer}; st.status.crippled = false;
   st.layer = Math.max(1, c.layer - 1); st.realm = c.realm; st.prog = 0;
   NC.deed(st,'rebuilt'); NC.note(st, 'Rebuilt the dantian at ' + st.age + ' (' + how + ').');
   NC.show('Rebuilt', [P('It takes a month of agony. At the end of it, something in the centre of you is whole again — and different. Stronger in the places where it broke.'), SYS('Cultivation restored at the <b>' + NC.stRealm(st) + '</b>.', 'boon')]);
@@ -256,6 +256,7 @@ NC.giveClue = function(st, id){ if(st.clues[id] !== undefined) return false; st.
 NC.SC.ev_clue = st => {
   const pool = Object.keys(NC.TRAILS).filter(id => st.clues[id] === undefined && (id !== 'demon_tomb' || st.karma < 10 || NC.chance(0.3)));
   const id = pool.length ? NC.pick(pool) : Object.keys(NC.TRAILS).find(k => st.clues[k] === undefined), T = NC.TRAILS[id];
+  if(!T) return {title:'Nothing', body:[P('Whatever you thought you saw, it was nothing.')], choices:[{t:'Continue', fn:()=>{ st.roll = 0; NC.proceed(); }}]};
   return {title:'A Clue', body:[P(id === 'cauldron' ? 'An old alchemist collapses in the street near you. With what is left of his breath he presses a folded note into your hand.' : 'Among the things you find today there is one that does not belong with the others.'), SYS(T.clue, 'boon')],
    choices:[{t:'Keep it', fn:()=>{ NC.giveClue(st, id); st.roll = 0; NC.show('Kept', [P('You do not know yet what it means. You know it means something.'), SYS('A trail has opened: <b>' + T.n + '</b>. See it under World.')]); }}]};
 };

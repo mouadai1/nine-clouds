@@ -56,7 +56,8 @@ NC.fight = function(st, foe, ctx){ NC.startFight(st, foe, ctx); NC.go('fight'); 
 NC.SC.birth = st => {
   const F = NC.famOf(st), O = NC.omenOf(st), bp = NC.bpOf(st);
   const body = [P(O.text), BEAT, P(F.open)];
-  if(st.reinc && st.reinc.count) body.unshift(P('Before anything else, there is this: you remember dying. You remember being ' + st.reinc.prev + '. The memory sits behind your eyes like a stone at the bottom of a well.'));
+  if(st.reinc && st.reinc.heirOf) body.unshift(P('You grow up on stories of ' + st.reinc.heirOf + ': what they built, what they learned, and who they made into enemies. Some of those enemies are still alive.'));
+  else if(st.reinc && st.reinc.count && st.reinc.prev) body.unshift(P('Before anything else, there is this: you remember dying. You remember being ' + st.reinc.prev + '. The memory sits behind your eyes like a stone at the bottom of a well.'));
   if(st.line === 'branch') body.push(P('Yours is a side branch of the clan — close enough to carry the name, far enough that nobody at the high table remembers your father\'s face.'));
   if(st.line === 'main') body.push(P('Yours is the main line. The elders know your name already. That is not the same as caring about you.'));
   if(st.gift) body.push(P('Before you could read, someone in the house taught you the ' + NC.TECHS[st.gift].n + ' — badly, patiently, in the yard after dark.'));
@@ -241,6 +242,7 @@ NC.SC.hub = st => {
   if(trails.length) tiles.push({icon:'迹', t:'Trails', s:trails.map(id => NC.TRAILS[id].n).join(' · '), fn:()=>NC.go('trail', {id:trails[0]})});
   if(st.status.poison) tiles.unshift({icon:'毒', t:'Poisoned', s:st.status.poison.months + ' months left', fn:()=>NC.go('cure'), hot:true});
   if(st.status.crippled) tiles.unshift({icon:'碎', t:'Crippled', s:'Find a way to rebuild', fn:()=>NC.go('rebuild'), hot:true});
+  if(NC.extraTiles) NC.extraTiles(st).forEach(t => t.hot ? tiles.unshift(t) : tiles.push(t));
   tiles.push({icon:'行', t:'Go out', s:pl.city ? 'Market · teahouse · work' : pl.wild ? 'Hunt · explore' : 'Around here', fn:()=>NC.go('m_out')});
   tiles.push({icon:'人', t:'People', s:'Family · friends · rivals', fn:()=>NC.go('m_people')});
   tiles.push({icon:'途', t:'Travel', s:'Days on the road', fn:()=>NC.go('m_travel')});
@@ -285,10 +287,11 @@ NC.SC.m_out = st => {
     ch.push({t:'Work for silver', cost:'2 months', fn:()=>NC.act.work(st)});
     if(!st.talentKnown) ch.push({t:'Pay a measurer to read your talent', cost:'20 silver', off: st.silver < 20, fn:()=>NC.act.measure(st, 20)});
   }
-  if(pl.wild || st.place === 'yunhai'){
+  if(pl.wild || NC.inSect(st)){
     ch.push({t:'Hunt ferocious beasts', cost:'weeks', risk:true, hint:'Lethal · materials sell well', fn:()=>NC.act.hunt(st, false)});
     if(st.place === 'blackwind') ch.push({t:'Go deep, toward the Ling-level beasts', cost:'weeks', risk:true, hint:'Canon: adults are fifth level or above', fn:()=>NC.act.hunt(st, true)});
   }
+  if(NC.extraOut) NC.extraOut(st).forEach(c => ch.push(c));
   if(st.place === 'xueying') ch.push({t:'Search for the rumoured ancient site', cost:'2 months', risk:true, fn:()=>NC.act.ruin(st)});
   if(pl.village){
     ch.push({t:'Hunt the lower slopes', cost:'weeks', fn:()=>NC.act.hunt(st, false, true)});
@@ -301,7 +304,8 @@ NC.SC.m_out = st => {
 NC.SC.m_people = st => {
   const ch = [];
   st.family.filter(f => f.alive).forEach(f => ch.push({t:'Spend time with your ' + f.rel + ', ' + f.name, cost:'days', fn:()=>NC.act.visit(st, f.id)}));
-  st.people.filter(p => p.alive && p.bond >= 20).slice(-4).forEach(p => ch.push({t:'Seek out ' + p.name, cost:'days', hint:p.tag, fn:()=>NC.act.visit(st, p.id)}));
+  st.people.filter(p => p.alive && p.bond >= 20 && p.hostility < 50).sort((a,b) => b.bond - a.bond).slice(0,6).forEach(p => ch.push({t:'Seek out ' + p.name, cost:'days', hint:(p.tag ? p.tag + ' · ' : '') + 'bond ' + p.bond, fn:()=>NC.act.visit(st, p.id)}));
+  if(NC.extraPeople) NC.extraPeople(st).forEach(c => ch.push(c));
   ch.push(back);
   return {title:'People', body:[P(ch.length > 1 ? 'People are the only thing in Xue Yue that remembers you.' : 'There is nobody to see.')], choices:ch};
 };
@@ -310,11 +314,11 @@ NC.SC.m_travel = st => {
   const ch = Object.keys(NC.PLACES).filter(k => k !== st.place && !(NC.PLACES[k].gated && !member(k)) && !(k === 'yunhai' && st.flags.yunhaiFallen)).map(k => ({
     t:NC.PLACES[k].name, cost:NC.travelDays(st.place,k) + ' days', fn:()=>NC.act.travel(st,k)}));
   ch.push(back);
-  return {title:'Travel', body:[P('Distance in Xue Yue is measured in days and risk. There are no shortcuts at your cultivation.'), !st.sect ? SYS('The Yun Hai Sect does not admit visitors. Its gate opens to applicants each spring.') : null], choices:ch};
+  return {title:'Travel', body:[P('Distance in Xue Yue is measured in days and risk. There are no shortcuts at your cultivation.'), !st.sect ? SYS('The sects do not admit visitors. Their gates open to applicants each spring.') : null], choices:ch};
 };
 NC.SC.m_sect = st => {
   const s = st.sect, R = NC.SECT_RANKS[s.rank];
-  const body = [P('Yun Hai sprawls across its mountain like something poured. Thousands of disciples, and every one of them is measuring every other.'),
+  const body = [P(NC.SECTS[st.sect.id].d + ' Thousands of disciples, and every one of them is measuring every other.'),
     SYS('<b>' + R.n + '</b> · contribution ' + s.contrib + (s.rankNo ? ' · ranked <b>#' + s.rankNo + '</b>' : ' · unranked'))];
   if(R.next){ const q = R.req; body.push(SYS('Next: ' + NC.SECT_RANKS[R.next].n + ' — the ' + NC.realmName(q.realm,q.layer) + ', ' + q.contrib + ' contribution' + (q.rank ? ', and a top-' + q.rank + ' ranking' : '') + '.')); }
   const ch = NC.MISSIONS.filter(m => !m.minRealm || NC.tier(st.realm,st.layer) >= NC.tier(m.minRealm,m.minLayer)).map(m => ({
@@ -674,8 +678,8 @@ NC.EVENTS = [
  {id:'ev_bully', w:6, cd:14, cond:st => cityHere(st) && st.realm <= 2 && st.age < 30},
  {id:'ev_oldman', w:4, cd:30, cond:st => cityHere(st)},
  {id:'ev_stranger', w:3, cd:60, once:true, cond:st => wildHere(st) || st.place==='snowvillage'},
- {id:'ev_waterfall', w:3, cd:24, cond:st => wildHere(st) || st.place==='yunhai' || st.place==='snowvillage'},
- {id:'ev_master', w:3, cd:24, cond:st => cityHere(st) || st.place==='yunhai'},
+ {id:'ev_waterfall', w:3, cd:24, cond:st => wildHere(st) || NC.inSect(st) || st.place==='snowvillage'},
+ {id:'ev_master', w:3, cd:24, cond:st => cityHere(st) || NC.inSect(st)},
  {id:'ev_fair_stone', w:3, cd:30, cond:st => cityHere(st) && !st.talentKnown},
  {id:'ev_spirit_dream', w:3, cd:20, cond:st => st.spiritMastery < 95},
  {id:'ev_lost_child', w:2, cd:40, cond:st => cityHere(st)},
@@ -696,8 +700,8 @@ NC.EVENTS = [
  {id:'ev_wind_precipice', w:3, cd:40, once:true, cond:st => st.place === 'zhangu'},
  {id:'ev_court', w:5, cd:30, cond:st => ['duan','yue','yu'].includes(st.fam) && st.place==='imperial'},
  {id:'ev_quiet', w:5, cd:60, once:true, cond:st => (st.hidden.latent==='quiet_soul' && !st.known.latent) || (st.hidden.flaw==='scattered' && !st.known.flaw)},
- {id:'ev_outer_bully', w:6, cd:12, cond:st => st.sect && st.sect.rank==='outer' && st.place==='yunhai'},
- {id:'ev_arena', w:3, cd:36, cond:st => st.sect && st.place==='yunhai' && (st.people.some(p=>p.hostility>=50 && p.alive) || st.rep >= 10)},
+ {id:'ev_outer_bully', w:6, cd:12, cond:st => st.sect && st.sect.rank==='outer' && NC.inSect(st)},
+ {id:'ev_arena', w:3, cd:36, cond:st => NC.inSect(st) && (st.people.some(p=>p.hostility>=50 && p.alive) || st.rep >= 10)},
  {id:'ev_elder', w:3, cd:48, once:true, cond:st => st.sect && st.talentKnown && st.hidden.potential >= 14},
  {id:'ev_widow', w:2, cd:50, cond:st => st.realm>=1 && st.age >= 20}
 ];
@@ -1111,6 +1115,7 @@ NC.SC.death = st => {
     SYS('<b>Deeds</b><br>' + deeds),
     P(st.ended ? 'Xue Yue will hear your name once more, as a rumour, and then not again.' : 'Yangzhou City will not notice. The Yun Hai gate will open again next spring. The world was never arranged around you, and it does not rearrange itself now.')],
   choices:[
+    NC.heirOption ? NC.heirOption(st) : null,
     NC.canReincarnate && NC.canReincarnate(st) && !st.ended ? {t: NC.canReincarnate(st) === 'demonic' ? 'Let your soul seize a new body' : 'Let your soul find a new life', hint: NC.canReincarnate(st) === 'demonic' ? 'New Body Reincarnation' : 'Your soul is strong enough to outlive the body', fn:()=>{ const c = NC.reincarnationCarry(st); NC.clearSave(); NC.ui.toBg(c); }} : null,
     {t:'Begin another life', fn:()=>{ NC.clearSave(); NC.ui.toMenu(); }}, {t:'Copy this epitaph', fn:()=>NC.ui.copyEpitaph(st)}].filter(Boolean)};
 };

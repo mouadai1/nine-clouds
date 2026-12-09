@@ -109,6 +109,7 @@ UI.page = function(kind){
       <div class="kicker">About</div><h2 class="page-h">Canon, interpretation, mechanics</h2>
       <p>A non-commercial fan work set in the world of <i>Peerless Martial God</i> by Jing Wu Hen. All prose in the game is original.</p>
       <div class="box"><b>Canon</b> (chapters 1–99 and the Peerless Martial God fan wiki): blood spirits of the Duan, Yue and Na Lan; physiques including Fire, Phoenix, Celestial, Celestial Dragon, Brutal Dragon and the King bodies; Martial Intent levels 1–9 and the common / uncommon / rare energies; technique tiers Yellow → Profound with the 25% rule for unsuited techniques; the Star Pavilion; Ling Qi lifespan 150 and Xuan Qi 200; the Qi → Ling Qi → Xuan Qi → Sky Qi ladder; martial spirits of weapon, nature and beast kinds; forces including sword force, borrowing the elements' force, and unity force; ordinary and Ling-level ferocious beasts; silver coins; Xue Yue Country, Yangzhou City, the Imperial City, Duan Ren City, Black Wind Mountain, Snow Village, Xue Ying, Nine Frost; the Lin, Na Lan, Gu, Qiu, Wen and Duan clans; the Yun Hai, Hao Yue, Qing Yi and Mo Shou sects; Yun Hai's outer sect, inner court, core disciples, ranking and Life or Death Arena; clans' annual meetings; the Holy Courtyard and the Celestial Academy.</div>
+      <div class="box"><b>Bonds and consequence</b>: friends warn you of plots, fight beside you, ask for help, and can buy you out of slavery; acquaintances with little loyalty can sell you out. Bitter rivals become enemies, and enemies go after your family. End feuds with silver, stones, a powerful mediator or a champion's duel (People → Feuds). Renown brings challengers, banquets, marriage offers and disciples; infamy brings the righteous and closed doors; good deeds come back to you. Clear your name, found a house, become an elder, travel beyond Xue Yue, and at death continue as your heir.</div>
       <div class="box"><b>Age and the power structure</b>: the world opens in circles (town, sects, Xue Yue, beyond). Higher realms are known by name; what they mean stays hidden until you witness one. The Power tab shows the map, who rules whom, your rank in each circle, and how you compare with your generation. Doors meant for the young (sect entrance at 21, the Academy at 24, the Death Game at 30, the ranking at 35) close for good.</div>
       <div class="box"><b>Chapters 99–500</b>: the Celestial Academy's three categories, the Holy Courtyard, the eight high officials, the Prisoner Arena and slave marks, purity stones and the Auction Square, Mo Yue at the Duan Ren Border and the Chi Xie troops, marquises with fiefs, the Death Game and the Great Competition, the Wan Shou, Hao Yue, Luo Xia sects and the Ice and Snow Mountain Village, Surplus Souls, New Body Reincarnation, crippled cultivation, poison, and the fall of Yun Hai.</div>
       <div class="box"><b>Interpretation</b>: minor clans of Yangzhou besides the canon ones; "Wild Force" for beast spirits.</div>
@@ -147,7 +148,7 @@ UI.drawCreator = function(){
   $('bg-back').textContent = cr.step === 2 ? '‹ Birthplace' : '‹ Menu';
   if(cr.step === 1){
     $('cr-kicker').innerHTML = steps + 'A new life · where';
-    $('cr-title').textContent = cr.carry ? 'Where is your soul reborn?' : 'Where are you born?';
+    $('cr-title').textContent = cr.carry ? (cr.carry.how === 'heir' ? 'Where does your heir grow up?' : 'Where is your soul reborn?') : 'Where are you born?';
     $('cr-lede').textContent = 'Where you are born changes which spirits and families are possible. It shifts the odds; it decides nothing.';
     NC.BIRTHPLACES.forEach(b => {
       const el = document.createElement('button'); el.className = 'bg-card' + (cr.birth === b.id ? ' sel' : '');
@@ -181,7 +182,8 @@ UI.drawCreator = function(){
 UI.begin = function(){
   const cr = UI.cr;
   const st = NC.newLife({birth:cr.birth, fam:cr.fam, line:cr.line});
-  if(cr.carry && NC.applyCarry){ NC.applyCarry(st, cr.carry); if(cr.carry.how === 'demonic'){ /* the price of the demonic road */ st.hidden.luck = Math.max(1, st.hidden.luck - 4); } }
+  if(cr.carry && cr.carry.how === 'heir' && NC.applyHeir) NC.applyHeir(st, cr.carry);
+  else if(cr.carry && NC.applyCarry){ NC.applyCarry(st, cr.carry); if(cr.carry.how === 'demonic'){ /* the price of the demonic road */ st.hidden.luck = Math.max(1, st.hidden.luck - 4); } }
   st.scene = {id:'birth', data:{}};
   UI.to('game', () => { UI.tab('story'); NC.go('birth'); });
 };
@@ -357,7 +359,7 @@ UI.p_path = function(st){
       : '<div class="pd">None. Markets sell Yellow-tier manuals; sects keep better ones. A manual must suit your spirit.</div>') + '</div>');
   // sect
   if(st.sect){ const R = NC.SECT_RANKS[st.sect.rank], q2 = R.req;
-    out.push(box('Sect · Yun Hai', R.n, 'Contribution ' + st.sect.contrib + (st.sect.rankNo ? ' · ranked #' + st.sect.rankNo : ' · unranked') + (R.next ? '<br>Next: ' + NC.SECT_RANKS[R.next].n + ' — the ' + NC.realmName(q2.realm,q2.layer) + ', ' + q2.contrib + ' contribution' + (q2.rank ? ', top-' + q2.rank + ' ranking' : '') + '.' : ''), R.next ? Math.min(1, st.sect.contrib/q2.contrib) : 1, st.sect.rank === 'core' ? 'gold' : ''));
+    out.push(box('Sect · ' + (NC.SECTS[st.sect.id] || {n:'Yun Hai'}).n.replace(/ Sect$/,''), R.n, 'Contribution ' + st.sect.contrib + (st.sect.rankNo ? ' · ranked #' + st.sect.rankNo : ' · unranked') + (R.next ? '<br>Next: ' + NC.SECT_RANKS[R.next].n + ' — the ' + NC.realmName(q2.realm,q2.layer) + ', ' + q2.contrib + ' contribution' + (q2.rank ? ', top-' + q2.rank + ' ranking' : '') + '.' : ''), R.next ? Math.min(1, st.sect.contrib/q2.contrib) : 1, st.sect.rank === 'core' ? 'gold' : ''));
   } else out.push(box('Sect', 'Unaffiliated', 'The Yun Hai gate opens each spring, to ages 14–21.' + (st.age > 21 ? ' You are past that age.' : ''), null, 'locked'));
   // origins
   const O = NC.omenOf(st);
@@ -422,7 +424,7 @@ UI.p_world = function(st){
   const tr = Object.keys(st.clues||{});
   return (tr.length ? '<div class="ps"><h4>Trails</h4>' + tr.map(id => '<div class="rumor"><small>' + (st.clues[id] >= 9 ? 'claimed' : 'open') + '</small><b>' + NC.TRAILS[id].n + '</b> — ' + NC.TRAILS[id].clue + '</div>').join('') + '</div>' : '') +
     '<div class="ps"><h4>The world moves</h4>' + (st.rumors.slice(0,10).map(r => '<div class="rumor"><small>' + r.when + '</small>' + r.t + '</div>').join('') || '<div class="rumor">You have heard nothing yet.</div>') + '</div>' +
-    '<div class="ps"><h4>Your life so far</h4>' + st.journal.slice().reverse().map(j => '<div class="rumor"><small>age ' + j.age + '</small>' + j.t + '</div>').join('') + '</div>';
+    '<div class="ps"><h4>Your life so far</h4>' + st.journal.slice().reverse().map(j => '<div class="rumor"><small>age ' + j.age + '</small>' + (j.text || j.t || '') + '</div>').join('') + '</div>';
 };
 
 /* ---------------- epitaph ---------------- */
