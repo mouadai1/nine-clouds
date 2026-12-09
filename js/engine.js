@@ -1,5 +1,5 @@
 /* =====================================================================
-   Project Nine Clouds — engine.js  (v3)
+   Nine Clouds World — engine.js  (v3)
    The engine owns the truth. State is plain JSON so saves round-trip.
    ===================================================================== */
 'use strict';

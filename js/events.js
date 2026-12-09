@@ -1,5 +1,5 @@
 /* =====================================================================
-   Project Nine Clouds — events.js
+   Nine Clouds World — events.js
    Scenes, actions, the event deck and milestones.
    Rule: effects happen inside choice handlers; scenes only display.
    That keeps saves safe — reloading a scene never re-applies anything.

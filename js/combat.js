@@ -1,5 +1,5 @@
 /* =====================================================================
-   Project Nine Clouds — combat.js   (GDD Part IX)  — all MECHANIC
+   Nine Clouds World — combat.js   (GDD Part IX)  — all MECHANIC
    Exchange-based tactical combat. Each round the opponent shows a
    stance; your Perception decides how truthfully you read it.
 

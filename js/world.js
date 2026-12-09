@@ -1,5 +1,5 @@
 /* =====================================================================
-   Project Nine Clouds — world.js  (v4: the living world)
+   Nine Clouds World — world.js  (v4: the living world)
    Alignment, reputation and grudges; enemies who act on their own;
    poison, crippling, slavery and bounties; inheritance trails; lectures;
    life-preserving jade, soul cultivation and reincarnation; and the wider

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Project Nine Clouds — ui.js
+   Nine Clouds World — ui.js
    Screens, transitions, the prologue, the menu, scene rendering,
    combat UI and the Path / Self / People / World panels.
    ===================================================================== */
@@ -162,12 +162,13 @@ UI.page = function(kind){
           <div class="lm" style="margin-top:6px">Hidden: ${esc(l.physique || 'ordinary body')}${l.blood ? ' · ' + esc(l.blood) : ''}${l.adopted ? ' · adopted' : ''} · ${esc(l.latent || 'no latent gift')} · ${esc(l.flaw || 'no flaw')} · talent ${l.potential}/20</div></div>`).join('');
     }
     if(kind === 'credits'){
-      pb.innerHTML = `<div class="kicker">Credits</div><h2 class="page-h">Project Nine Clouds</h2>
+      pb.innerHTML = `<div class="kicker">Credits</div><h2 class="page-h">Nine Clouds World</h2>
         <p class="lede">A text cultivation RPG set in Xue Yue Country.</p>
         <div class="box"><b>Game design and direction</b><br>Mouad EL QITANI</div>
         <div class="box"><b>Source world</b><br><i>Peerless Martial God</i> (Jue Shi Wu Shen) by Jing Wu Hen. Canon here is drawn from chapters 1–500 and the fan wiki, and labelled CANON, INTERP or MECH wherever it appears.</div>
         <div class="box"><b>Built with</b><br>Claude, by Anthropic — writing, systems and code. Plain HTML, CSS and JavaScript; no trackers; your lives stay in your browser.</div>
         <div class="box"><b>Fonts</b><br>Cormorant Garamond and EB Garamond.</div>
+        <div class="box"><b>Sound</b><br>Every sound is synthesised live in your browser on a pentatonic scale: the gong, the chimes, the guzheng-like music and the bell. No recordings.</div>
         <p style="color:var(--ink3);font-size:13px">An unofficial, non-commercial fan work. Not affiliated with the author, translators or publishers. All rights to <i>Peerless Martial God</i> remain with their owners.</p>`;
     }
     if(kind === 'record'){
@@ -516,7 +517,7 @@ UI.uploadSave = function(file){
 
 /* ---------------- epitaph ---------------- */
 UI.copyEpitaph = function(st){
-  const text = st.name + ' — ' + st.famName + ', ' + NC.qualOf(st).name + ' ' + NC.spiritOf(st).n + '. ' + st.cause + ' Deeds: ' + (st.deeds.map(d => NC.DEEDS[d]).join('; ') || 'none') + '. (Project Nine Clouds)';
+  const text = st.name + ' — ' + st.famName + ', ' + NC.qualOf(st).name + ' ' + NC.spiritOf(st).n + '. ' + st.cause + ' Deeds: ' + (st.deeds.map(d => NC.DEEDS[d]).join('; ') || 'none') + '. (Nine Clouds World)';
   (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => UI.toast('Epitaph copied'), () => UI.toast('Copy is not allowed here'));
 };
 

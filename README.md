@@ -1,4 +1,4 @@
-# Project Nine Clouds 九霄
+# Nine Clouds World 九霄
 
 A text cultivation RPG set in **Xue Yue Country**, the opening world of *Peerless Martial God*.
 You are not Lin Feng. You are one more child brought before the spirit stone. One life, no reloads.

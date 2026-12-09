@@ -1,5 +1,5 @@
 /* =====================================================================
-   Project Nine Clouds — data.js  (v3)
+   Nine Clouds World — data.js  (v3)
    Provenance tags, per GDD Part 2.2:
      CANON    stated in Peerless Martial God (chapters 1–99, or the
               Peerless Martial God fan wiki where marked "wiki")

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Project Nine Clouds — fates.js  (v6: bonds, standing and consequence)
+   Nine Clouds World — fates.js  (v6: bonds, standing and consequence)
    People remember. Friends warn you, fight beside you, buy you out of chains,
    ask for help and sometimes sell you. Rivals turn into enemies, enemies go
    after your family, and feuds can be ended in blood or in silver. Renown,

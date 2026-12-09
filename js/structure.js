@@ -1,5 +1,5 @@
 /* =====================================================================
-   Project Nine Clouds — structure.js  (v5: age, advancement, power structure)
+   Nine Clouds World — structure.js  (v5: age, advancement, power structure)
    The world opens in circles: your town, the sects, the country, and what
    lies beyond. Higher realms are known by name long before you know what
    they mean. Your generation is measured against you, and the doors meant

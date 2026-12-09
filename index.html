@@ -4,8 +4,8 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="theme-color" content="#0b0d0f"/>
-<title>Project Nine Clouds</title>
-<meta name="claude:search" content="Project Nine Clouds is a text role-playing game of xianxia cultivation set in Xue Yue Country. Watch a short cinematic prologue, pick a background from a game-style main menu, awaken a random martial spirit at a ceremony, then live a whole life through branching choices: cultivate through the realms, comprehend force, raise your spirit, master manuals, rise through a sect and wake a hidden bloodline, with tactical stance-reading combat and permadeath. Dark ink-and-mountain interface with a Book of Lives. Similar to BitLife or Tale of Immortal, in text."/>
+<title>Nine Clouds World</title>
+<meta name="claude:search" content="Nine Clouds World is a text role-playing game of xianxia cultivation set in Xue Yue Country. Watch a short cinematic prologue, pick a background from a game-style main menu, awaken a random martial spirit at a ceremony, then live a whole life through branching choices: cultivate through the realms, comprehend force, raise your spirit, master manuals, rise through a sect and wake a hidden bloodline, with tactical stance-reading combat and permadeath. Dark ink-and-mountain interface with a Book of Lives. Similar to BitLife or Tale of Immortal, in text."/>
 <meta name="description" content="A text cultivation RPG set in Xue Yue Country. One life. No reloads."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -19,6 +19,7 @@
 
 <!-- ======================= SPLASH / LOADING / CREDITS ======================= -->
 <section id="s-splash" class="screen">
+  <div class="clouds" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>
   <div class="sp-wrap">
     <svg class="sp-logo" viewBox="0 0 240 240" aria-hidden="true">
       <defs>
@@ -30,8 +31,9 @@
       <g class="sp-clouds" fill="none" stroke="#d0aa52" stroke-width="1.6" stroke-linecap="round"></g>
       <text class="sp-glyph" x="120" y="133" text-anchor="middle">九霄</text>
     </svg>
-    <h1 class="sp-title">Project Nine Clouds</h1>
-    <div class="sp-sub">A cultivation life in Xue Yue Country</div>
+    <div class="sp-kicker">Welcome to</div>
+    <h1 class="sp-title">Nine Clouds World</h1>
+    <div class="sp-sub">One life in Xue Yue Country. Make it count.</div>
     <div class="sp-load"><div class="sp-bar"><i id="sp-fill"></i></div><div class="sp-msg" id="sp-msg">Gathering Qi…</div></div>
     <button class="sp-enter" id="sp-enter" hidden>Touch to enter</button>
   </div>
@@ -48,7 +50,7 @@
   <div class="intro-lines" id="intro-lines"></div>
   <div class="intro-title" id="intro-title">
     <div class="glyph">九 霄</div>
-    <h1>Project Nine Clouds</h1>
+    <h1>Nine Clouds World</h1>
     <div class="tap">Touch to begin</div>
   </div>
 </section>
@@ -70,10 +72,11 @@
     <g class="mist m2"><rect x="-200" y="420" width="1600" height="50" fill="#e9e2cf" opacity=".05"/></g>
     <path fill="url(#m3)" d="M0 510 L160 460 L300 500 L460 450 L640 520 L780 470 L960 515 L1100 480 L1200 505 L1200 600 L0 600Z"/>
   </svg>
+  <div class="clouds" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>
   <div class="menu-wrap">
     <div class="menu-head">
       <div class="glyph">九 霄</div>
-      <h1>Project Nine Clouds</h1>
+      <h1>Nine Clouds World</h1>
       <div class="sub">Xue Yue Country · One life · No reloads</div>
     </div>
     <nav class="menu" id="menu" aria-label="Main menu"></nav>
@@ -152,5 +155,6 @@
 <script src="js/structure.js"></script>
 <script src="js/fates.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/fx.js"></script>
 </body>
 </html>
