@@ -42,3 +42,13 @@ Simulator: `node sim.js <repo> <lives> careful|random` (kept outside the repo).
 - Dao is the umbrella: energies are opened by manuals, spirit, experience and treasures; capacity is set by talent. Force → Intent 1–9; Abstruse and beyond lie past Xue Yue.
 - Techniques and Dao are separate but codependent: drilling raises a technique's power; contemplation and treasures raise Dao; a technique without Dao in its energy only guides the power weakly.
 - Simulated balance (careful player): old age ~85%, Ling Qi ~60%, Xuan ~6%, sect ~38%, elite ~24%, core ~3%, Celestial Academy ~1%.
+
+## v4 — The living world (chapters 99–500)
+
+- **Who you become.** Alignment (karma), renown, infamy, lives taken / crippled / spared, and an earned title (the Merciful, the Butcher, the Wanted, High Official, the Marquis…). Hub text, family reactions and lectures adapt.
+- **Mercy.** After beating a person: spare, cripple, or kill. Killing someone who came to kill you, or a criminal, weighs less than murder. Clans remember.
+- **Enemies act on their own.** Grudges grow into assassins (perception and soul decide whether you wake), poison (cure with antidotes, healers, or forcing it out), ambushes, frame-ups, crippling elders, and bounty hunters once you are wanted.
+- **Statuses.** Poisoned, crippled (rebuild with a marrow-reforging pill, a divine doctor, or demonic Qi), enslaved (win five Prisoner Arena fights or escape).
+- **Inheritance trails.** Mount Sword, the Ancient Cauldron, a demonic tomb, plus forged maps that lead to ambushes.
+- **Only death ends a life.** A life-preserving jade breaks in its place once. With New Body Reincarnation, or a strong enough soul (Surplus Souls) at high realm, your soul is reborn: you remember, keep part of your soul, Dao and manuals, and may wake with a second spirit (canon: fused soul).
+- **Canon world.** Other sects (Hao Yue, Wan Shou, Ice and Snow Mountain Village, Luo Xia), the Celestial Academy's three categories, the Holy Courtyard, the Imperial City's Auction Square (purity stones), Prisoner Arena and slave exchange, the Duan Ren Border war against Mo Yue (soldier → officer → Marquis with a fief), the Death Game and the Great Competition for a seat among the eight high officials, and the fall of Yun Hai.

@@ -481,3 +481,81 @@ NC.DEEDS = {
  four_energies:'Held four energies — a genius', old_age:'Died of old age', never_broke:'Never broke through the first layer',
  celestial:'Was invited to the Celestial Academy', rich:'Held a thousand silver coins at once', avenged:'Settled an old grudge', kept_promise:'Kept a dying stranger\'s promise'
 };
+
+/* =====================================================================
+   v4 — THE LIVING WORLD  (canon from chapters 99–500 unless marked)
+   ===================================================================== */
+Object.assign(NC.PLACES, {
+ border:      {name:'Duan Ren Border',       wild:true, desc:'The frontier with Mo Yue Country, which has no sects and is united — and stronger for it. Few who go there come back.'},
+ haoyue:      {name:'Hao Yue Sect',          sect:true, gated:true, desc:'Now the strongest sect in Xue Yue, and it knows it.'},
+ wanshou:     {name:'Wan Shou Sect',         sect:true, gated:true, desc:'Every disciple carries a beast spirit. They tame what others kill.'},
+ icesnow:     {name:'Ice and Snow Mountain Village', sect:true, gated:true, desc:'Every disciple carries an ice or snow spirit.'},
+ luoxia:      {name:'Luo Xia Sect',          sect:true, gated:true, desc:'One of the eight great powers of Xue Yue.'},
+ celriver:    {name:'Celestial River',       city:true, desc:'A river town of geniuses, blades for sale and the Dream Pavilion.'},
+ ninedragon:  {name:'Nine Dragon Mountain Chain', wild:true, desc:'Ancient ferocious beasts, Mount Sword, and veins of the earth.'}
+});
+Object.assign(NC.TRAVEL, {'imperial-border':14,'duanren-border':5,'yangzhou-border':17,'imperial-haoyue':8,'yangzhou-haoyue':6,
+ 'imperial-wanshou':12,'yangzhou-wanshou':10,'snowvillage-icesnow':6,'imperial-icesnow':20,'imperial-luoxia':9,'yangzhou-luoxia':11,
+ 'imperial-celriver':7,'yangzhou-celriver':10,'imperial-ninedragon':16,'yangzhou-ninedragon':13,'celriver-ninedragon':8});
+NC.PLACES.zhangu.gatedSect = 'yunhai';
+/* sects — CANON names; the Yun Hai details apply to all for play (MECH) */
+NC.SECTS = {
+ yunhai: {n:'Yun Hai Sect',  place:'yunhai',  bar:92,  req:null,                 d:'The sect of the Yun Hai mountains. Its outer gate takes few.'},
+ haoyue: {n:'Hao Yue Sect',  place:'haoyue',  bar:110, req:null,                 d:'The strongest sect in Xue Yue. Harder to enter than any other.'},
+ wanshou:{n:'Wan Shou Sect', place:'wanshou', bar:85,  req:s => s.k === 'Beast' || s.id === 'celestial_fang', d:'Beast spirits only.'},
+ icesnow:{n:'Ice and Snow Mountain Village', place:'icesnow', bar:85, req:s => ['ice','water'].includes(s.id), d:'Ice and snow spirits only.'},
+ luoxia: {n:'Luo Xia Sect',  place:'luoxia',  bar:95,  req:null,                 d:'One of the eight great powers.'}
+};
+/* new canon manuals */
+Object.assign(NC.TECHS, {
+ surplus_souls:   {n:'Surplus Souls',          g:4, fam:'any',  kind:'soul',   pow:1.0, forms:9, formName:'soul', fx:'souls', energy:[], line:'soul', canon:true,
+   desc:'Canon: break the soul into many small surplus souls to train it. A strong enough soul is a life-saving ability.'},
+ new_body:        {n:'New Body Reincarnation', g:3, fam:'any',  kind:'soul',   pow:1.0, forms:1, formName:'rite', fx:'reincarnate', energy:['demonic'], line:'demon', canon:true, demonic:true,
+   desc:'Canon: "just a lower demonic skill… it relies on the strength of the soul." When the body dies, the soul takes a new one.'},
+ deadly_lotus:    {n:'Deadly Black Lotus',     g:4, fam:'fire', kind:'strike', pow:2.0, cost:42, forms:9, formName:'lotus', fx:'burn', energy:['fire','death'], line:'lotus', minRealm:2, cap:4, canon:true,
+   desc:'Black flames heavy with a sinister deadly Qi. Canon: Hei Mo\'s art, split into nine small lotuses.'},
+ flood_dragon_fist:{n:'Flood Dragon Warp Fist',g:4, fam:'body', kind:'strike', pow:2.0, cost:40, forms:5, formName:'coil', fx:'waves', energy:['water','earth'], line:'body', minRealm:2, cap:4, canon:true,
+   desc:'A Profound fist art of coiling force.'},
+ sun_sword:       {n:'Sword of the Rising Sun',g:4, fam:'sword',kind:'strike', pow:2.05,cost:44, forms:3, formName:'sun', fx:'nirvana', energy:['sword','fire'], line:'sword', minRealm:2, cap:4, canon:true,
+   desc:'Canon: a sword art created by Lin Feng himself — here, a lost copy of its idea, not the original.'}
+});
+NC.TECH_FX.souls = 'Trains the soul. A strong soul resists illusions and assassins, and can outlive the body.';
+NC.TECH_FX.reincarnate = 'If you die with a strong enough soul, it seizes a new body. The price is your conscience.';
+/* items */
+Object.assign(NC.ITEMS, {
+ life_jade:  {n:'Life-preserving jade', price:0, d:'Shatters in place of your death, once. (MECH — genre staple, not named in canon)'},
+ antidote:   {n:'Antidote pill',        price:120},
+ marrow_pill:{n:'Marrow-reforging pill',price:0, d:'Canon: "only monstrously powerful pills" can save the dying or rebuild the broken. Rebuilds a shattered dantian.'},
+ xuan_pill:  {n:'Xuan Qi layer pill',   price:0, d:'Canon: pills prized at the Xuan Qi layer.'}
+});
+/* auction square — CANON: purity stones buy weapons, slaves, skills and techniques */
+NC.AUCTION = [
+ {id:'life_jade',  n:'Life-preserving jade', cost:30, d:'Shatters in place of your death, once.'},
+ {id:'marrow_pill',n:'Marrow-reforging pill',cost:45, d:'Rebuilds a shattered dantian.'},
+ {id:'antidote',   n:'Antidote pill',         cost:4,  d:'Cures most poisons.'},
+ {id:'xuan_pill',  n:'Xuan Qi layer pill',    cost:12, d:'A month of cultivation in one swallow, at the Ling Qi layer and above.'},
+ {id:'comp_tablet',n:'Comprehension tablet',  cost:10, d:'Deepens your Dao.'},
+ {id:'break_pill', n:'Breakthrough pill',     cost:5,  d:'Steadies a breakthrough.'},
+ {id:'tech:surplus_souls', n:'Manual: Surplus Souls', cost:40, d:'Soul cultivation.'},
+ {id:'tech:flood_dragon_fist', n:'Manual: Flood Dragon Warp Fist', cost:28, d:'Profound fist art.'},
+ {id:'tech:deadly_lotus', n:'Manual: Deadly Black Lotus', cost:32, d:'Profound fire-and-death art.'}
+];
+/* titles by deed and alignment (MECH) */
+NC.KARMA_WORDS = k => k >= 60 ? 'saintly' : k >= 30 ? 'righteous' : k >= 10 ? 'decent' : k > -10 ? 'unremarkable' : k > -30 ? 'ruthless' : k > -60 ? 'cruel' : 'demonic';
+NC.DEEDS = Object.assign(NC.DEEDS, {
+ first_kill:'Took a life', butcher:'Killed more than twenty people', merciful:'Spared ten defeated enemies', crippler:'Crippled someone\'s cultivation',
+ crippled_self:'Had your cultivation crippled', rebuilt:'Rebuilt a shattered dantian', survived_poison:'Survived poison', survived_assassin:'Survived an assassin',
+ slave:'Was made a slave', freed:'Won your freedom', inheritance:'Claimed an inheritance', saved_by_jade:'Was saved by a life-preserving jade',
+ reincarnated:'Reincarnated', academy:'Entered the Celestial Academy', courtyard:'Entered the Holy Courtyard', officer:'Became an officer at the border',
+ marquis:'Was made a marquis with a fief', death_game:'Survived the Death Game', high_official:'Became one of the eight high officials of Xue Yue',
+ yunhai_fall:'Lived through the fall of Yun Hai', betrayer:'Betrayed your sect', wanted:'Had a price on your head'
+});
+NC.RUMORS.push(
+ 'Mo Yue riders were seen on this side of the Duan Ren Border. The Chi Xie cavalry rode out at dawn.',
+ 'The Holy Courtyard of Xue Yue is recruiting the country\'s young talents. The sects are not pleased.',
+ 'A disciple of the Celestial Academy\'s third category was seen in the city. Someone important died that night.',
+ 'The Prisoner Arena paid out three hundred purity stones last night. The loser did not need his share.',
+ 'The eight high officials of Xue Yue have a new eighth. The old eighth is not speaking to anyone.',
+ 'At the Auction Square, a daemonic fire lion sold for more purity stones than a small clan owns.',
+ 'A cultivator in Celestial River had his cultivation crippled in a duel over a blade. He is begging at the Dream Pavilion now.'
+);

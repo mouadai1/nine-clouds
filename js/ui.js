@@ -109,6 +109,7 @@ UI.page = function(kind){
       <div class="kicker">About</div><h2 class="page-h">Canon, interpretation, mechanics</h2>
       <p>A non-commercial fan work set in the world of <i>Peerless Martial God</i> by Jing Wu Hen. All prose in the game is original.</p>
       <div class="box"><b>Canon</b> (chapters 1–99 and the Peerless Martial God fan wiki): blood spirits of the Duan, Yue and Na Lan; physiques including Fire, Phoenix, Celestial, Celestial Dragon, Brutal Dragon and the King bodies; Martial Intent levels 1–9 and the common / uncommon / rare energies; technique tiers Yellow → Profound with the 25% rule for unsuited techniques; the Star Pavilion; Ling Qi lifespan 150 and Xuan Qi 200; the Qi → Ling Qi → Xuan Qi → Sky Qi ladder; martial spirits of weapon, nature and beast kinds; forces including sword force, borrowing the elements' force, and unity force; ordinary and Ling-level ferocious beasts; silver coins; Xue Yue Country, Yangzhou City, the Imperial City, Duan Ren City, Black Wind Mountain, Snow Village, Xue Ying, Nine Frost; the Lin, Na Lan, Gu, Qiu, Wen and Duan clans; the Yun Hai, Hao Yue, Qing Yi and Mo Shou sects; Yun Hai's outer sect, inner court, core disciples, ranking and Life or Death Arena; clans' annual meetings; the Holy Courtyard and the Celestial Academy.</div>
+      <div class="box"><b>Chapters 99–500</b>: the Celestial Academy's three categories, the Holy Courtyard, the eight high officials, the Prisoner Arena and slave marks, purity stones and the Auction Square, Mo Yue at the Duan Ren Border and the Chi Xie troops, marquises with fiefs, the Death Game and the Great Competition, the Wan Shou, Hao Yue, Luo Xia sects and the Ice and Snow Mountain Village, Surplus Souls, New Body Reincarnation, crippled cultivation, poison, and the fall of Yun Hai.</div>
       <div class="box"><b>Interpretation</b>: minor clans of Yangzhou besides the canon ones; "Wild Force" for beast spirits.</div>
       <div class="box"><b>Game mechanics</b>: every number — attributes, quality tiers, talent, lifespan, odds, contribution — plus the technique names, hidden traits, bloodlines and spirit abilities. None of these are presented as canon.</div>
       <p>The world stops at the Celestial Academy, where the source chapters end.</p>`;
@@ -137,7 +138,7 @@ UI.page = function(kind){
 };
 
 /* ---------------- background selection ---------------- */
-UI.toBg = function(){ UI.cr = {step:1, birth:null, fam:null, line:'main'}; UI.to('bg', UI.drawCreator); };
+UI.toBg = function(carry){ UI.cr = {step:1, birth:null, fam:null, line:'main', carry: carry || null}; UI.to('bg', UI.drawCreator); };
 UI.drawCreator = function(){
   const cr = UI.cr, list = $('bg-list'); list.innerHTML = '';
   const steps = '<div class="steps"><i class="on"></i><i class="' + (cr.step >= 2 ? 'on' : '') + '"></i></div>';
@@ -145,7 +146,7 @@ UI.drawCreator = function(){
   $('bg-back').textContent = cr.step === 2 ? '‹ Birthplace' : '‹ Menu';
   if(cr.step === 1){
     $('cr-kicker').innerHTML = steps + 'A new life · where';
-    $('cr-title').textContent = 'Where are you born?';
+    $('cr-title').textContent = cr.carry ? 'Where is your soul reborn?' : 'Where are you born?';
     $('cr-lede').textContent = 'Where you are born changes which spirits and families are possible. It shifts the odds; it decides nothing.';
     NC.BIRTHPLACES.forEach(b => {
       const el = document.createElement('button'); el.className = 'bg-card' + (cr.birth === b.id ? ' sel' : '');
@@ -179,6 +180,7 @@ UI.drawCreator = function(){
 UI.begin = function(){
   const cr = UI.cr;
   const st = NC.newLife({birth:cr.birth, fam:cr.fam, line:cr.line});
+  if(cr.carry && NC.applyCarry){ NC.applyCarry(st, cr.carry); if(cr.carry.how === 'demonic'){ /* the price of the demonic road */ st.hidden.luck = Math.max(1, st.hidden.luck - 4); } }
   st.scene = {id:'birth', data:{}};
   UI.to('game', () => { UI.tab('story'); NC.go('birth'); });
 };
@@ -269,6 +271,9 @@ UI.hud = function(st){
   const r = $('hud-realm');
   r.textContent = st.dead ? 'Deceased' : (st.realm ? NC.stRealm(st) : 'Unawakened');
   r.className = 'hud-realm' + (st.dead ? ' dead' : '');
+  const S = st.status || {};
+  const flags = [S.poison ? 'Poisoned' : null, S.crippled ? 'Crippled' : null, S.slave ? 'Slave' : null, S.wanted ? 'Wanted' : null].filter(Boolean);
+  if(flags.length){ r.textContent = flags[0]; r.className = 'hud-realm dead'; }
 };
 
 /* ---------------- combat ---------------- */
@@ -370,13 +375,29 @@ UI.p_self = function(st){
       '<div class="row' + (st.talentKnown ? '' : ' unk') + '"><span>Talent</span><b>' + NC.talentLabel(st) + '</b></div>' +
       '<div class="row' + (st.physKnown ? '' : ' unk') + '"><span>Physique</span><b>' + (st.physKnown ? (NC.physOf(st).n || 'ordinary') : 'unknown') + '</b></div>' +
       '<div class="row unk"><span>Fortune</span><b>unknown</b></div></div>' +
+    '<div class="ps"><h4>Who you have become</h4>' +
+      (NC.title(st) ? '<div class="row"><span>Known as</span><b>' + NC.title(st) + '</b></div>' : '') +
+      '<div class="row"><span>Alignment</span><b>' + NC.KARMA_WORDS(st.karma) + '</b></div>' +
+      '<div class="row"><span>Renown</span><b>' + st.rep + '</b></div>' +
+      '<div class="row"><span>Infamy</span><b' + (st.infamy >= 8 ? ' class="hostile"' : '') + '>' + st.infamy + (st.status.wanted ? ' · wanted' : '') + '</b></div>' +
+      '<div class="row"><span>Lives taken · crippled · spared</span><b>' + st.kills + ' · ' + st.cripples + ' · ' + st.spared + '</b></div>' +
+      '<div class="row"><span>Soul</span><b>' + NC.soulWords(st.soul) + '</b></div>' +
+      (st.reinc && st.reinc.count ? '<div class="row"><span>Past lives</span><b>' + st.reinc.count + ' (last: ' + esc(st.reinc.prev) + ')</b></div>' : '') + '</div>' +
     '<div class="ps"><h4>Condition</h4>' +
+      (st.status.poison ? '<div class="row"><span>Poison</span><b class="hostile">' + st.status.poison.months + ' months left</b></div>' : '') +
+      (st.status.crippled ? '<div class="row"><span>Dantian</span><b class="hostile">shattered</b></div>' : '') +
+      (st.status.slave ? '<div class="row"><span>Slave mark</span><b class="hostile">' + st.status.slave.wins + '/5 wins</b></div>' : '') +
       '<div class="row"><span>Injury</span><b' + (st.injury >= 4 ? ' class="hostile"' : '') + '>' + (st.injury === 0 ? 'none' : st.injury < 3 ? 'minor' : st.injury < 6 ? 'serious' : 'grave') + '</b></div>' +
       '<div class="row"><span>Years ahead</span><b>' + NC.lifespanWords(st) + '</b></div>' +
       '<div class="row"><span>Reputation</span><b>' + (st.rep >= 12 ? 'renowned' : st.rep >= 6 ? 'known' : st.rep > 0 ? 'slight' : st.rep < 0 ? 'poor' : 'none') + '</b></div>' +
       '<div class="row"><span>Family standing</span><b>' + st.standing + '</b></div></div>' +
     '<div class="ps"><h4>Belongings</h4>' +
       '<div class="row"><span>Silver coins</span><b>' + st.silver + '</b></div>' +
+      '<div class="row"><span>Purity stones</span><b>' + st.purity + '</b></div>' +
+      (st.items.life_jade ? '<div class="row"><span>Life-preserving jade</span><b>' + st.items.life_jade + '</b></div>' : '') +
+      (st.items.antidote ? '<div class="row"><span>Antidote pills</span><b>' + st.items.antidote + '</b></div>' : '') +
+      (st.items.marrow_pill ? '<div class="row"><span>Marrow-reforging pills</span><b>' + st.items.marrow_pill + '</b></div>' : '') +
+      (st.items.xuan_pill ? '<div class="row"><span>Xuan Qi layer pills</span><b>' + st.items.xuan_pill + '</b></div>' : '') +
       '<div class="row"><span>Qi-gathering pills</span><b>' + st.items.qi_pill + '</b></div>' +
       '<div class="row"><span>Breakthrough pills</span><b>' + st.items.break_pill + '</b></div>' +
       '<div class="row"><span>Bone-mending salves</span><b>' + st.items.mend_salve + '</b></div>' +
@@ -390,11 +411,15 @@ UI.p_people = function(st){
     const mood = !p.alive ? '<span style="color:var(--ink3)">dead</span>' : p.hostility >= 40 ? '<span class="hostile">hostile</span>' : p.bond >= 60 ? '<span class="warm">close</span>' : p.bond >= 25 ? 'friendly' : 'distant';
     return '<div class="person"><div class="pn2"><span>' + esc(p.name) + '</span><span class="pr">' + mood + '</span></div><div class="pr">' + esc(rel || p.tag || '') + ' · ' + real + ' · age ' + p.age + '</div>' + (p.memory[0] ? '<div class="pm">Remembers: ' + esc(p.memory[0]) + '</div>' : '') + '</div>';
   };
-  return '<div class="ps"><h4>Family</h4>' + (st.family.map(f => card(f, f.rel)).join('') || '<div class="rumor">No one.</div>') + '</div>' +
+  const en = (st.enemies||[]).filter(e => e.grudge > 0).sort((a,b) => b.grudge - a.grudge);
+  return (en.length ? '<div class="ps"><h4>Those who want you dead</h4>' + en.map(e => '<div class="person"><div class="pn2"><span>' + esc(e.name) + '</span><span class="pr ' + (e.grudge >= 40 ? 'hostile' : '') + '">' + (e.grudge >= 80 ? 'blood feud' : e.grudge >= 40 ? 'hunting you' : 'resentful') + '</span></div><div class="pr">' + NC.realmName(e.realm, e.layer) + ' and above</div></div>').join('') + '</div>' : '') +
+    '<div class="ps"><h4>Family</h4>' + (st.family.map(f => card(f, f.rel)).join('') || '<div class="rumor">No one.</div>') + '</div>' +
     '<div class="ps"><h4>Others</h4>' + (st.people.slice().reverse().slice(0,14).map(p => card(p)).join('') || '<div class="rumor">Nobody knows you yet.</div>') + '</div>';
 };
 UI.p_world = function(st){
-  return '<div class="ps"><h4>The world moves</h4>' + (st.rumors.slice(0,10).map(r => '<div class="rumor"><small>' + r.when + '</small>' + r.t + '</div>').join('') || '<div class="rumor">You have heard nothing yet.</div>') + '</div>' +
+  const tr = Object.keys(st.clues||{});
+  return (tr.length ? '<div class="ps"><h4>Trails</h4>' + tr.map(id => '<div class="rumor"><small>' + (st.clues[id] >= 9 ? 'claimed' : 'open') + '</small><b>' + NC.TRAILS[id].n + '</b> — ' + NC.TRAILS[id].clue + '</div>').join('') + '</div>' : '') +
+    '<div class="ps"><h4>The world moves</h4>' + (st.rumors.slice(0,10).map(r => '<div class="rumor"><small>' + r.when + '</small>' + r.t + '</div>').join('') || '<div class="rumor">You have heard nothing yet.</div>') + '</div>' +
     '<div class="ps"><h4>Your life so far</h4>' + st.journal.slice().reverse().map(j => '<div class="rumor"><small>age ' + j.age + '</small>' + j.t + '</div>').join('') + '</div>';
 };
 

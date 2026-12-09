@@ -56,6 +56,7 @@ NC.fight = function(st, foe, ctx){ NC.startFight(st, foe, ctx); NC.go('fight'); 
 NC.SC.birth = st => {
   const F = NC.famOf(st), O = NC.omenOf(st), bp = NC.bpOf(st);
   const body = [P(O.text), BEAT, P(F.open)];
+  if(st.reinc && st.reinc.count) body.unshift(P('Before anything else, there is this: you remember dying. You remember being ' + st.reinc.prev + '. The memory sits behind your eyes like a stone at the bottom of a well.'));
   if(st.line === 'branch') body.push(P('Yours is a side branch of the clan — close enough to carry the name, far enough that nobody at the high table remembers your father\'s face.'));
   if(st.line === 'main') body.push(P('Yours is the main line. The elders know your name already. That is not the same as caring about you.'));
   if(st.gift) body.push(P('Before you could read, someone in the house taught you the ' + NC.TECHS[st.gift].n + ' — badly, patiently, in the yard after dark.'));
@@ -159,8 +160,10 @@ NC.proceed = function(){
   const now = NC.mIdx(st);
   const dueI = st.queue.findIndex(q => q.at <= now);
   if(dueI >= 0){ const q = st.queue.splice(dueI,1)[0]; return NC.go(q.ev, q); }
+  if(st.status && st.status.poison && st.status.poison.months <= 2 && !st.flags.poisonNag){ st.flags.poisonNag = true; return NC.go('cure'); }
   const ms = NC.milestone(st);
   if(ms) return NC.go(ms.id, ms.data || {});
+  if(st.roll > 0 && NC.threatCheck){ const th = NC.threatCheck(st); if(th){ st.roll = 0; return NC.go(th.id, th.data || {}); } }
   if(st.roll > 0){
     const months = st.roll; st.roll = 0;
     const p = NC.clamp(0.18 + months*0.1, 0, 0.65);
@@ -188,7 +191,7 @@ NC.milestone = function(st){
     st.flags.meetingYear = y; return {id:'meeting'};
   }
   // Yun Hai recruitment, every spring
-  if(!st.sect && st.month >= 3 && st.month <= 7 && st.age >= 14 && st.age <= 21 && st.flags.recruitYear !== y){
+  if(!st.sect && !st.status.slave && st.month >= 3 && st.month <= 7 && st.age >= 14 && (st.age <= 21 || (st.flags.yunhaiFallen && st.age <= 35 && !st.flags.reSect)) && st.flags.recruitYear !== y){ if(st.age > 21) st.flags.reSect = true;
     st.flags.recruitYear = y; return {id:'recruit'};
   }
   // sect promotions: outer → inner → elite (Elite Disciple Exam, CANON) → core
@@ -200,9 +203,13 @@ NC.milestone = function(st){
     }
   }
   // Celestial Academy — the end of the known world (ch. 99)
-  if(!st.flags.celestial && st.age <= 22 && st.realm >= 2 && st.layer >= 3 && (st.rep >= 25 || Object.values(st.energies).some(e => e.intent >= 1) || (st.sect && st.sect.rankNo && st.sect.rankNo <= 5))){
-    st.flags.celestial = true; return {id:'celestial'};
+  if(!st.flags.celestial && !st.status.slave && st.age <= 24 && st.realm >= 2 && st.layer >= 2 && (st.rep >= 18 || Object.values(st.energies).some(e => e.intent >= 1) || (st.sect && st.sect.rankNo && st.sect.rankNo <= 8))){
+    st.flags.celestial = true; NC.deed(st,'celestial'); return {id:'academy_join'};
   }
+  // Death Game → Great Competition of Xue Yue (canon)
+  if(!st.flags.deathGame && !st.status.slave && st.year >= 6 && st.age <= 30 && st.realm >= 2 && st.layer >= 3){ st.flags.deathGame = true; return {id:'death_game'}; }
+  // the fall of Yun Hai (canon world event)
+  if(st.sect && st.sect.id === 'yunhai' && !st.flags.yunhaiFallen && st.year >= 9 && NC.chance(0.25)) return {id:'yunhai_fall'};
   return null;
 };
 
@@ -217,15 +224,23 @@ NC.SC.hub = st => {
     'You have time, a body, and whatever the heavens gave you. The arrangement is not generous.',
     'The days in ' + pl.name + ' are indistinguishable until you make one of them matter.'
   ];
+  if(st.status.slave) return NC.SC.slave_hub(st);
   const body = [P(NC.pick(lines))];
+  const rl = NC.reputationLine(st); if(rl) body.push(P(rl));
   if(st.prog >= NC.need(st)) body.push(SYS('<b>Bottleneck.</b> Your Qi presses against the ' + (NC.isWall(st) ? 'wall of the next realm' : 'next layer') + '. You cannot cultivate further until you break through.', 'boon'));
   if(st.injury >= 4) body.push(SYS('You are badly hurt. Everything goes worse like this.', 'warn'));
   if(NC.lifespan(st) - st.age <= 5) body.push(SYS('Your lifespan is nearly spent.', 'warn'));
   const tiles = [];
   if(st.prog >= NC.need(st)) tiles.push({icon:'破', t:'Break through', s:'The moment that decides a life', fn:()=>NC.go('breakthrough'), hot:true});
-  tiles.push({icon:'修', t:'Cultivate', s:'Seclusion · force · spirit', fn:()=>NC.go('m_cult')});
+  if(!st.status.crippled) tiles.push({icon:'修', t:'Cultivate', s:'Seclusion · Dao · spirit', fn:()=>NC.go('m_cult')});
   tiles.push({icon:'武', t:'Train', s:'Manuals · body', fn:()=>NC.go('m_train')});
-  if(st.sect && st.place === 'yunhai') tiles.push({icon:'宗', t:'Sect', s:'Missions · pavilion · arena', fn:()=>NC.go('m_sect')});
+  if(st.sect && st.place === NC.SECTS[st.sect.id].place) tiles.push({icon:'宗', t:'Sect', s:'Missions · pavilion · arena', fn:()=>NC.go('m_sect')});
+  if(st.place === 'imperial') tiles.push({icon:'京', t:'Imperial City', s:'Auction · arena · academy', fn:()=>NC.go('m_imperial')});
+  if(st.place === 'border') tiles.push({icon:'戰', t:'The Border', s:'War with Mo Yue', fn:()=>NC.go('m_border')});
+  const trails = Object.keys(st.clues||{}).filter(id => st.clues[id] < 9);
+  if(trails.length) tiles.push({icon:'迹', t:'Trails', s:trails.map(id => NC.TRAILS[id].n).join(' · '), fn:()=>NC.go('trail', {id:trails[0]})});
+  if(st.status.poison) tiles.unshift({icon:'毒', t:'Poisoned', s:st.status.poison.months + ' months left', fn:()=>NC.go('cure'), hot:true});
+  if(st.status.crippled) tiles.unshift({icon:'碎', t:'Crippled', s:'Find a way to rebuild', fn:()=>NC.go('rebuild'), hot:true});
   tiles.push({icon:'行', t:'Go out', s:pl.city ? 'Market · teahouse · work' : pl.wild ? 'Hunt · explore' : 'Around here', fn:()=>NC.go('m_out')});
   tiles.push({icon:'人', t:'People', s:'Family · friends · rivals', fn:()=>NC.go('m_people')});
   tiles.push({icon:'途', t:'Travel', s:'Days on the road', fn:()=>NC.go('m_travel')});
@@ -244,6 +259,8 @@ NC.SC.m_cult = st => {
   }
   ch.push({t:'Contemplate the Dao', cost:'1 month', hint: st.focus ? 'Focus: ' + NC.ENERGIES[st.focus].n : 'Choose an energy', fn:()=>NC.go('dao_pick')});
   ch.push({t:'Work with your spirit', cost:'1 month', hint:'Spirit mastery', fn:()=>NC.act.commune(st)});
+  if(st.techs.surplus_souls !== undefined) ch.push({t:'Cultivate your soul (Surplus Souls)', cost:'1 month', hint:'Soul: ' + NC.soulWords(st.soul), fn:()=>NC.act.soul(st)});
+  if((st.items.xuan_pill||0) > 0 && st.realm >= 2 && st.prog < NC.need(st)) ch.push({t:'Swallow a Xuan Qi layer pill (' + st.items.xuan_pill + ')', fn:()=>{ st.items.xuan_pill--; st.prog = Math.min(NC.need(st), st.prog + NC.cultRate(st)*2.5); NC.show('The Pill', [P('It goes down like a coal and spreads like a tide.'), SYS('Progress to the next layer: <b>' + Math.round(st.prog/NC.need(st)*100) + '%</b>.','boon')], {id:'m_cult'}); }});
   if((st.items.comp_tablet||0) > 0) ch.push({t:'Meditate on a comprehension tablet (' + st.items.comp_tablet + ')', cost:'1 month', hint:'A great leap in your Dao focus' + (st.focus ? ': ' + NC.ENERGIES[st.focus].n : ''), off:!st.focus, fn:()=>{ st.items.comp_tablet--; NC.passMonths(st,1); if(st.dead) return NC.proceed(); const r = NC.gainEnergy(st, st.focus, NC.ri(45,80)); st.roll = 1;
     NC.show('The Tablet', [P('Someone long dead pressed their understanding into this stone. For a month you read it with your Qi, and some of it becomes yours.'), SYS(NC.ENERGIES[st.focus].n + ': <b>' + NC.energyLabel(st.energies[st.focus]) + '</b>' + (r.capped ? ' — your realm will not let it go deeper.' : '.'), 'boon')]); }});
   ch.push({t:(st.usePills ? '✓ ' : '✗ ') + 'Use Qi-gathering pills while cultivating (' + st.items.qi_pill + ')', fn:()=>{ st.usePills = !st.usePills; NC.go('m_cult'); }});
@@ -289,7 +306,8 @@ NC.SC.m_people = st => {
   return {title:'People', body:[P(ch.length > 1 ? 'People are the only thing in Xue Yue that remembers you.' : 'There is nobody to see.')], choices:ch};
 };
 NC.SC.m_travel = st => {
-  const ch = Object.keys(NC.PLACES).filter(k => k !== st.place && !(NC.PLACES[k].gated && !st.sect)).map(k => ({
+  const member = k => st.sect && (NC.SECTS[st.sect.id].place === k || (k === 'zhangu' && st.sect.id === 'yunhai'));
+  const ch = Object.keys(NC.PLACES).filter(k => k !== st.place && !(NC.PLACES[k].gated && !member(k)) && !(k === 'yunhai' && st.flags.yunhaiFallen)).map(k => ({
     t:NC.PLACES[k].name, cost:NC.travelDays(st.place,k) + ' days', fn:()=>NC.act.travel(st,k)}));
   ch.push(back);
   return {title:'Travel', body:[P('Distance in Xue Yue is measured in days and risk. There are no shortcuts at your cultivation.'), !st.sect ? SYS('The Yun Hai Sect does not admit visitors. Its gate opens to applicants each spring.') : null], choices:ch};
@@ -306,7 +324,7 @@ NC.SC.m_sect = st => {
   ch.push({t:'Challenge for the disciple ranking', risk:true, off: rkWait, hint: rkWait ? (st.age > 35 ? 'The ranking is for young disciples' : 'Challenges are spaced four months apart') : (s.rankNo ? 'Climb from #' + s.rankNo : 'Enter at #100'), fn:()=>NC.act.rankChallenge(st)});
   ch.push({t:'Ask an elder to measure your talent', off: st.talentKnown, hint: st.talentKnown ? 'Already measured' : '10 contribution', fn:()=>NC.act.measure(st, 0, 10)});
   ch.push(back);
-  return {title:'Yun Hai Sect', body, choices:ch};
+  return {title:NC.SECTS[st.sect.id].n, body, choices:ch};
 };
 NC.SC.pavilion = st => {
   const ranked = {outer:1, inner:2, elite:2, core:2}[st.sect.rank];
@@ -511,7 +529,7 @@ NC.act.hunt = function(st, deep, village){
   else if(st.place === 'blackwind' && NC.chance(0.08)) foe = NC.beast(st,'ling');
   else foe = NC.beast(st);
   if(village) foe.layer = NC.clamp(foe.layer-1,1,9);
-  NC.fight(st, foe, {type:'hunt', deep});
+  NC.fight(st, foe, {type:'hunt', deep, mercy:false});
 };
 NC.AFTER.hunt = function(st, res){
   st.roll = 1;
@@ -538,7 +556,7 @@ NC.act.ruin = function(st){
   st.roll = 1;
   const r = NC.rnd();
   if(r < 0.62) return NC.show('Nothing', [P('Two months of ravines and false trails. There is no ancient site. There was never going to be one. Forty other people are still out there looking.')]);
-  if(r < 0.85){ const foe = NC.human(st,{name:'a thief working the same ravines', realm:1, layer:NC.clamp(st.layer+NC.ri(0,2),1,9), lethal:true, killText:'Killed in a ravine past Xue Ying, over a ruin that did not exist.'}); return NC.fight(st, foe, {type:'generic', title:'The Ravine'}); }
+  if(r < 0.85){ const foe = NC.human(st,{name:'a thief working the same ravines', realm:1, layer:NC.clamp(st.layer+NC.ri(0,2),1,9), lethal:true, killText:'Killed in a ravine past Xue Ying, over a ruin that did not exist.'}); return NC.fight(st, foe, {type:'generic', title:'The Ravine', criminal:true}); }
   if(r < 0.97){ st.items.qi_pill += 3; st.silver += NC.ri(30,90); return NC.show('A Grave', [P('Not an ancient site. A cultivator\'s grave, perhaps fifty years old. Whoever buried him left a pouch beside him. You take it, and you bow first.'), SYS('Found silver and three Qi-gathering pills.','boon')]); }
   const id = NC.chance(.5) ? 'fleeting_shadow' : (['cloud_sea_sword','tide_blade','burning_palm','frost_lotus','hurricane_blade','beast_fist','piercing_spear','falling_star','tide_palm','mountain_palm','thunder_palm','echo_strike'].find(t => NC.compat(st,t) === 1) || 'eight_desolation');
   NC.learnTech(st, id, 4);
@@ -556,6 +574,8 @@ NC.act.visit = function(st, id){
     fed:['"You were always going to leave," Old Gao says. "I only wanted you to leave fed."']
   };
   const key = f.rel.includes('father')?'father':f.rel.includes('mother')?'mother':f.rel.includes('brother')?'brother':f.rel.includes('sister')?'sister':f.rel.includes('fed')?'fed':null;
+  if(st.kills >= 5 && key === 'mother' && NC.chance(0.5)) lines.mother = ['She does not ask about the blood on your sleeves. She washes them, and does not ask.'];
+  if(st.karma <= -40 && key === 'father') lines.father = ['He looks at you for a long time. "I do not know who you are any more," he says. It is not an insult. It is worse.'];
   const body = [P(key ? NC.pick(lines[key]) : 'You spend a few days with ' + f.name + '. ' + (f.memory[0] ? he(f,true) + ' still remembers that ' + f.memory[0] + '.' : 'It is easy, which is rare.'))];
   if(f.bond >= 70 && !f.gift && !f.mortal && NC.tier(f.realm,f.layer) > NC.tier(st.realm,st.layer)){
     f.gift = true; st.items.qi_pill += 2;
@@ -573,7 +593,7 @@ NC.act.travel = function(st, dest){
   if(NC.rnd() < danger){
     const foe = NC.human(st, {name:'a road thief', realm:1, layer:NC.clamp((st.layer||1)+NC.ri(-1,2),1,9), lethal:NC.chance(.5),
       killText:'Killed by thieves on the road to ' + NC.PLACES[dest].name + '.'});
-    return NC.fight(st, foe, {type:'generic', title:'The Road'});
+    return NC.fight(st, foe, {type:'generic', title:'The Road', criminal:true});
   }
   // promise chain: delivering the dying stranger's token
   if(st.flags.promiseTo === dest){ st.flags.promiseTo = null; return NC.go('promise_kept'); }
@@ -595,7 +615,7 @@ NC.act.mission = function(st, mid){
     const foe = mid === 'bandits'
       ? NC.human(st, {name:'the thieves\' leader', realm:1, layer:NC.clamp(st.layer+NC.ri(0,2),1,9), lethal:true, killText:'Killed on a sect mission on the Xue Ying road.'})
       : NC.beast(st);
-    return NC.fight(st, foe, {type:'mission'});
+    return NC.fight(st, foe, {type:'mission', criminal:true});
   }
   if(NC.rnd() < m.risk*0.4){ st.injury += 1; }
   st.sect.contrib += c; st.roll = m.months;
@@ -614,7 +634,7 @@ NC.act.rankChallenge = function(st){
   const foe = NC.human(st, {name:'the disciple ranked #' + target, realm: t > 18 ? 3 : t > 9 ? 2 : 1, layer: t > 18 ? t-18 : t > 9 ? t-9 : t, lethal:false, mult:1.05,
     style:{press:3,gather:3,guard:3}});
   st._rankTarget = target;
-  NC.fight(st, foe, {type:'rank'});
+  NC.fight(st, foe, {type:'rank', mercy:false});
 };
 NC.AFTER.rank = function(st, res){
   NC.passDays(st, 5); st.roll = 1;
@@ -637,8 +657,10 @@ NC.combatChoose = function(st, move){
   if(st.fight.over){
     const ctx = st.fight.ctx;
     st._ctxTitle = ctx.title;
+    const foe = st.fight.foe;
     const res = NC.settleFight(st);
     if(st.dead) return NC.go('death');
+    if(res.outcome === 'win' && !foe.beast && ctx.mercy !== false && NC.SC.mercy) return NC.go('mercy', {foe:{name:foe.name, realm:foe.realm, layer:foe.layer, lethal:foe.lethal, npcId:foe.npcId}, res:{outcome:res.outcome, injury:res.injury, foe:{name:foe.name, npcId:foe.npcId, lethal:foe.lethal, realm:foe.realm}}, ctx});
     const h = NC.AFTER[ctx.type] || NC.AFTER.generic;
     return h(st, res, ctx);
   }
@@ -718,10 +740,9 @@ NC.SC.ev_rival_return = (st, d) => {
 NC.AFTER.rival = function(st, res){
   const n = NC.person(st, res.foe.npcId); st.roll = 0;
   if(res.outcome === 'win'){
-    if(res.foe.lethal){ n.alive = false; NC.note(st,'Killed ' + n.name + ' in a duel at ' + st.age + '.'); }
-    else { n.hostility = 20; n.bond = 5; }
+    if(n.alive){ n.hostility = Math.min(n.hostility, 20); n.bond = Math.max(n.bond, 5); }
     NC.deed(st,'avenged'); st.rep += 3;
-    return NC.show('Settled', [P(res.foe.lethal ? 'It was always going to end like this, once the word "duel" was spoken. ' + n.name + ' does not get up.' : n.name + ' stays down this time. When ' + he(n) + ' finally rises, the look on ' + his(n) + ' face is not hatred. It is something closer to respect.'), SYS('The grudge is settled.','boon')]);
+    return NC.show('Settled', [P(!n.alive ? 'It was always going to end like this, once the word "duel" was spoken. ' + n.name + ' does not get up.' : n.name + ' stays down this time. When ' + he(n) + ' finally rises, the look on ' + his(n) + ' face is not hatred. It is something closer to respect.'), SYS('The grudge is settled.','boon')]);
   }
   st.rep -= 2;
   return NC.show('Beaten', [P(n.name + ' has grown faster than you. That is the whole lesson.'), SYS(res.outcome==='lose'?'Injury +'+res.injury+'.':'You get away.','warn')]);
@@ -787,7 +808,7 @@ NC.SC.ev_friend = st => { const n = NC.makeNpc(st, {tag:'friend', layer:NC.clamp
 NC.SC.ev_friend_help = st => { const n = st.people.filter(p=>p.tag==='friend' && p.alive).pop();
  return {title:n.name + ' Needs Help', body:[P(n.name + ' finds you, out of breath. A beast has been taking animals from ' + his(n) + ' family\'s land, and ' + he(n) + ' cannot face it alone.')],
  choices:[
-  {t:'Go together', risk:true, fn:()=>{ n.bond += 10; const f = NC.beast(st); f.power = NC.tierPower(NC.tier(f.realm,f.layer),f.realm)*0.8; NC.fight(st, f, {type:'friend', npcId:n.id}); }},
+  {t:'Go together', risk:true, fn:()=>{ n.bond += 10; const f = NC.beast(st); f.power = NC.tierPower(NC.tier(f.realm,f.layer),f.realm)*0.8; NC.fight(st, f, {type:'friend', npcId:n.id, mercy:false}); }},
   {t:'Refuse', fn:()=>{ n.bond -= 15; NC.remember(n,'you would not help '+him(n)); st.roll=0; NC.show('Refused',[P(n.name + ' nods, and goes alone.'), SYS(n.name + ' will remember this.','warn')]); }}]}; };
 NC.AFTER.friend = function(st, res, ctx){
   const n = NC.person(st, ctx.npcId); st.roll = 0;
@@ -808,7 +829,7 @@ NC.SC.ev_debt = st => ({title:'Collectors', body:[P('Two men from the Wen clan\'
   SAID('"Three hundred silver," one says pleasantly. "Or the east wing, which nobody uses."')],
  choices:[
   {t:'Pay what you can', off: st.silver < 100, cost:'100 silver', fn:()=>{ st.silver -= 100; st.standing += 1; st.roll=0; NC.show('Paid',[P('It buys a season. Your father does not thank you; he cannot. He looks at you differently afterwards.')]); }},
-  {t:'Stand between them and your father', risk:true, fn:()=>{ NC.fight(st, NC.human(st,{name:'the Wen collector', realm:1, layer:NC.clamp(st.layer+2,1,9), lethal:false}), {type:'debt'}); }},
+  {t:'Stand between them and your father', risk:true, fn:()=>{ NC.fight(st, NC.human(st,{name:'the Wen collector', realm:1, layer:NC.clamp(st.layer+2,1,9), lethal:false}), {type:'debt', mercy:false}); }},
   {t:'Stay out of it', fn:()=>{ st.standing -= 1; st.allowance = Math.max(0, st.allowance-1); st.roll=0; NC.show('The East Wing',[P('The east wing is sold. Your allowance shrinks with it.'), SYS('Family standing falls.','warn')]); }}]});
 NC.AFTER.debt = function(st, res){ st.roll=0;
   if(res.outcome==='win'){ st.standing += 1; st.rep += 1; return NC.show('Sent Away',[P('The collectors leave. They will come back with more men; but your father saw what you did.'), SYS('Family standing rises.','boon')]); }
@@ -838,7 +859,7 @@ NC.SC.ev_form = st => ({title:'An Offer for the Form', body:[P('An elder of the 
     NC.show('Sold',[P('The family takes the money. Your share is two hundred and fifty silver. The yard is very quiet at dawn now.'), SYS('+250 silver. Something is gone.','warn')]); }}]});
 NC.SC.ev_famine = st => ({title:'A Hard Winter', body:[P('The frost came early and the snow hares did not come at all. By the eleventh month, three households are already eating seed grain.')],
  choices:[
-  {t:'Go up toward Nine Frost and hunt something big', risk:true, fn:()=>{ const f = NC.beast(st); f.name = 'a frost ape'; f.layer = NC.clamp(st.layer+1,1,9); NC.fight(st, f, {type:'famine'}); }},
+  {t:'Go up toward Nine Frost and hunt something big', risk:true, fn:()=>{ const f = NC.beast(st); f.name = 'a frost ape'; f.layer = NC.clamp(st.layer+1,1,9); NC.fight(st, f, {type:'famine', mercy:false}); }},
   {t:'Share what your family has', fn:()=>{ st.silver = Math.max(0, st.silver-10); st.rep += 2; st.attrs.end = Math.max(5, st.attrs.end-1); st.roll=0;
     NC.show('Shared',[P('It is a thin winter for your family. It is a winter, which is more than it would have been for the others.'), SYS('The village will remember.')]); }},
   {t:'Leave for Yangzhou City', fn:()=>{ st.place = 'yangzhou'; NC.passMonths(st,1); st.roll=0;
@@ -967,7 +988,7 @@ NC.SC.ev_arena = st => { let n = st.people.filter(p=>p.hostility>=40 && p.alive)
  return {title:'The Life or Death Arena', body:[P('A challenge is posted on the board outside the arena, and your name is on it. ' + n.name + ' has invoked the Life or Death Arena.'),
   P('In the arena, the sect\'s protection does not apply. Whoever walks in may not walk out. Refusing is allowed. Everyone will know that you refused.')],
  choices:[
-  {t:'Accept', risk:true, hint:'Lethal', fn:()=>{ const f = NC.human(st,{name:n.name, male:n.male, realm:n.realm, layer:n.layer, lethal:true, mult:1.05, killText:'Killed in the Life or Death Arena of the Yun Hai Sect by ' + n.name + '.'}); f.npcId = n.id; NC.fight(st,f,{type:'arena'}); }},
+  {t:'Accept', risk:true, hint:'Lethal', fn:()=>{ const f = NC.human(st,{name:n.name, male:n.male, realm:n.realm, layer:n.layer, lethal:true, mult:1.05, killText:'Killed in the Life or Death Arena of the Yun Hai Sect by ' + n.name + '.'}); f.npcId = n.id; NC.fight(st,f,{type:'arena', mercy:false}); }},
   {t:'Refuse', fn:()=>{ st.rep -= 3; st.roll=0; NC.show('Refused',[P('Your name stays on the board, with a line through it. For a season people stop talking when you walk past.'), SYS('Reputation falls.','warn')]); }}]}; };
 NC.AFTER.arena = function(st, res){ const n = NC.person(st, res.foe.npcId); st.roll=0;
   if(res.outcome==='win'){ if(n){ n.alive = false; } NC.deed(st,'arena_win'); st.rep += 3; NC.seed(st,'death'); NC.note(st,'Walked out of the Life or Death Arena at '+st.age+'.');
@@ -980,7 +1001,7 @@ NC.SC.ev_elder = st => ({title:'An Elder\'s Attention', body:[P('An inner court 
    NC.show('Guidance',[P('He is not kind. He is precise, which is better.'), SYS('An elder now guides you. A breakthrough pill and Dao insight gained.','boon')]); }}]});
 NC.SC.ev_widow = st => ({title:'A Request', body:[P('A widow stops you on the road. Her son went up the mountain to hunt three days ago and has not come back. She has no silver. She has a jade hairpin that was her mother\'s.')],
  choices:[
-  {t:'Go look for him', risk:true, cost:'weeks', fn:()=>{ NC.fight(st, NC.beast(st), {type:'widow'}); }},
+  {t:'Go look for him', risk:true, cost:'weeks', fn:()=>{ NC.fight(st, NC.beast(st), {type:'widow', mercy:false}); }},
   {t:'Refuse', fn:()=>{ st.roll=0; NC.show('Refused',[P('She thanks you anyway, which is worse.')]); }}]});
 NC.AFTER.widow = function(st, res){ st.roll=0;
   if(res.outcome==='win'){ st.rep += 2; st.hidden.luck = Math.min(20, st.hidden.luck+2);
@@ -1004,7 +1025,7 @@ NC.SC.meeting = st => ({title:'The Annual Meeting', kind:'story', body:[P('Once 
   P('There will be two bouts. Win both, and the clan treasury opens a little for you.')],
  choices:[
   {t:'Enter the bouts', risk:true, fn:()=>{ st._meetRound = 1; const c = NC.makeNpc(st,{sur:st.sur, tag:'cousin', realm:st.realm, layer:NC.clamp(st.layer+NC.ri(-1,1),1,9)});
-    NC.fight(st, NC.human(st,{name:'your cousin ' + c.name, male:c.male, realm:c.realm, layer:c.layer}), {type:'meeting'}); }},
+    NC.fight(st, NC.human(st,{name:'your cousin ' + c.name, male:c.male, realm:c.realm, layer:c.layer}), {type:'meeting', mercy:false}); }},
   {t:'Sit it out', fn:()=>{ st.standing -= 1; st.roll=0; NC.show('Absent',[P('You watch from the crowd. Your absence from the platform is noted by everyone whose opinion decides your allowance.'), SYS('Family standing falls.','warn')]); }}]});
 NC.AFTER.meeting = function(st, res){
   if(res.outcome !== 'win'){ st.roll=0; st.standing -= 1;
@@ -1020,27 +1041,27 @@ NC.AFTER.meeting = function(st, res){
   return NC.show('Victory',[P('The elders on the high platform stand up. All of them. You did not know they did that.'), SYS('You won the annual meeting. Pills, a breakthrough pill, a larger allowance, and standing.','boon')]);
 };
 NC.SC.meeting_final = (st, d) => ({title:'Final Bout', body:[P(d.name + ' bows to you, correctly, and does not take you seriously at all.')],
- choices:[{t:'Fight', risk:true, fn:()=>NC.fight(st, NC.human(st,{name:d.name, male:d.male, realm:d.realm, layer:d.layer, style:{press:3,gather:3,guard:3}}), {type:'meeting'})},
+ choices:[{t:'Fight', risk:true, fn:()=>NC.fight(st, NC.human(st,{name:d.name, male:d.male, realm:d.realm, layer:d.layer, style:{press:3,gather:3,guard:3}}), {type:'meeting', mercy:false})},
   {t:'Concede', fn:()=>{ st.roll=0; st.standing += 1; NC.show('Conceded',[P('You bow out. Second place, and nobody remembers second place — but you did win a bout, and the elders saw it.')]); }}]});
 
-NC.SC.recruit = st => ({title:'The Yun Hai Gate', kind:'story', body:[P('Spring. The Yun Hai Sect has opened its outer gate, and the queue of hopefuls winds down the mountain road out of sight.'),
-  P('The examination is two things: a measuring stone, and a disciple who will fight you to see whether you are worth feeding.')],
- choices:[
-  {t:'Join the queue', cost:'1 month', fn:()=>{ if(st.place !== 'yunhai' && st.place !== 'yangzhou' && st.place !== 'blackwind'){ NC.passMonths(st, 1); }
+NC.SC.recruit = st => ({title:'The Sects Open Their Gates', kind:'story', body:[P('Spring. Across Xue Yue the sects open their gates, and queues of hopefuls wind down the mountain roads out of sight.'),
+  P('Each examination is two things: a measuring stone, and a disciple who will fight you to see whether you are worth feeding.')],
+ choices:Object.keys(NC.SECTS).filter(id => !(id === 'yunhai' && st.flags.yunhaiFallen)).map(id => { const S = NC.SECTS[id], ok = !S.req || S.req(NC.spiritOf(st));
+  return {t:S.n, hint: ok ? S.d : S.d + ' Your spirit does not qualify.', off:!ok, cost:'1 month', fn:()=>{ st._sectTry = id; if(st.place !== 'yunhai' && st.place !== 'yangzhou' && st.place !== 'blackwind'){ NC.passMonths(st, 1); }
     NC.passMonths(st,1); if(st.dead) return NC.proceed(); st.talentKnown = true;
-    const ex = NC.human(st,{name:'the examining disciple', realm:1, layer:6, lethal:false, style:{press:3,gather:2,guard:3}});
-    NC.fight(st, ex, {type:'recruit'}); }},
-  {t:'Not this year', fn:()=>{ st.roll=0; NC.proceed(); }}]});
+    const ex = NC.human(st,{name:'the examining disciple', realm:1, layer:id === 'haoyue' ? 8 : 6, lethal:false, style:{press:3,gather:2,guard:3}});
+    NC.fight(st, ex, {type:'recruit', mercy:false}); }}; }).concat([{t:'Not this year', fn:()=>{ st.roll=0; NC.proceed(); }}])});
 NC.AFTER.recruit = function(st, res){
   st.roll = 0;
   const T = NC.talentTier(st.hidden.potential);
   let score = NC.tier(st.realm,st.layer)*6 + st.hidden.potential*2.4 + NC.qualOf(st).mult*16 + (res.outcome==='win'?24:res.outcome==='yield'?2:0) - Math.max(0, st.age-15)*5 + Math.min(6, st.rep);
-  const ok = score >= 92;
+  const S = NC.SECTS[st._sectTry || 'yunhai'];
+  const ok = score >= S.bar;
   const body = [P('The stone reads you: <b>' + T.n + '</b> talent.'), P(res.outcome==='win' ? 'You beat the examining disciple, which happens less than the crowd expects.' : 'You do not beat the examining disciple. Most people do not.')];
   if(ok){
-    st.sect = {id:'yunhai', rank:'outer', contrib:0, rankNo:null}; st.place = 'yunhai'; st.rep += 2; NC.deed(st,'yunhai');
-    st.items.qi_pill += 2; NC.note(st, 'Entered the Yun Hai Sect outer court at ' + st.age + '.');
-    body.push(P('An examiner writes your name on a different list from the others. A steward hands you grey robes and a token.'), SYS('<b>Accepted into the Yun Hai Sect as an outer disciple.</b> Faster cultivation, a pill stipend, missions, the Star Pavilion, and the ranking.','boon'));
+    st.sect = {id:st._sectTry || 'yunhai', rank:'outer', contrib:0, rankNo:null}; st.place = S.place; st.rep += 2; NC.deed(st,'yunhai');
+    st.items.qi_pill += 2; NC.note(st, 'Entered the ' + S.n + ' as an outer disciple at ' + st.age + '.');
+    body.push(P('An examiner writes your name on a different list from the others. A steward hands you grey robes and a token.'), SYS('<b>Accepted into the ' + S.n + ' as an outer disciple.</b> Faster cultivation, a pill stipend, missions, the pavilion, and the ranking.','boon'));
   } else {
     body.push(P('"Next year, perhaps," the examiner says, already looking at the next child.'), SYS('Rejected. The gate opens again next spring' + (st.age >= 20 ? ', though you are nearly too old' : '') + '.','warn'));
   }
@@ -1048,7 +1069,7 @@ NC.AFTER.recruit = function(st, res){
 };
 NC.SC.promo_exam = st => { const next = NC.SECT_RANKS[st.sect.rank].next; const elite = next === 'elite';
  return {title: elite ? 'The Elite Disciple Exam' : 'The Inner Disciple Examination', kind:'story', body:[P(elite ? 'The Elite Disciple Exam: every elite and core disciple must attend, and any of them may be challenged. You will face one of them in front of everyone.' : 'You meet the requirements. The inner court will test you itself: one inner disciple, one bout, the elders watching.')],
- choices:[{t:'Take the examination', risk:true, fn:()=>NC.fight(st, NC.human(st,{name: elite ? 'an elite disciple' : 'an inner disciple', realm:2, layer: elite ? NC.ri(4,6) : NC.ri(1,3), lethal:false, style:{press:3,gather:3,guard:3}}), {type:'promo', next})},
+ choices:[{t:'Take the examination', risk:true, fn:()=>NC.fight(st, NC.human(st,{name: elite ? 'an elite disciple' : 'an inner disciple', realm:2, layer: elite ? NC.ri(4,6) : NC.ri(1,3), lethal:false, style:{press:3,gather:3,guard:3}}), {type:'promo', next, mercy:false})},
   {t:'Wait another year', fn:()=>{ st.roll=0; NC.proceed(); }}]}; };
 NC.AFTER.promo = function(st, res, ctx){ st.roll=0;
   if(res.outcome === 'win' || (res.outcome !== 'fled' && NC.chance(0.08))){
@@ -1083,10 +1104,13 @@ NC.SC.death = st => {
   const deeds = st.deeds.map(d => '· ' + NC.DEEDS[d]).join('<br>') || '· Nothing anyone wrote down';
   return {title: st.ended ? 'Beyond the Known World' : 'The End of It', kind:'epilogue', body:[
     P(st.cause), BEAT,
+    NC.title && NC.title(st) ? P('They called you <b>' + NC.title(st) + '</b>. Alignment: ' + NC.KARMA_WORDS(st.karma) + '. Lives taken: ' + st.kills + '.') : P('Alignment: ' + NC.KARMA_WORDS(st.karma) + '. Lives taken: ' + st.kills + '.'),
     P(st.name + ' · ' + st.famName + ' · ' + NC.qualOf(st).name + ' ' + NC.spiritOf(st).n + ' · the ' + NC.stRealm(st) + ' · age ' + st.age + '.'),
     en ? P('Dao: ' + en + '.') : null,
     P(sec.join(' ')),
     SYS('<b>Deeds</b><br>' + deeds),
     P(st.ended ? 'Xue Yue will hear your name once more, as a rumour, and then not again.' : 'Yangzhou City will not notice. The Yun Hai gate will open again next spring. The world was never arranged around you, and it does not rearrange itself now.')],
-  choices:[{t:'Begin another life', fn:()=>{ NC.clearSave(); NC.ui.toMenu(); }}, {t:'Copy this epitaph', fn:()=>NC.ui.copyEpitaph(st)}]};
+  choices:[
+    NC.canReincarnate && NC.canReincarnate(st) && !st.ended ? {t: NC.canReincarnate(st) === 'demonic' ? 'Let your soul seize a new body' : 'Let your soul find a new life', hint: NC.canReincarnate(st) === 'demonic' ? 'New Body Reincarnation' : 'Your soul is strong enough to outlive the body', fn:()=>{ const c = NC.reincarnationCarry(st); NC.clearSave(); NC.ui.toBg(c); }} : null,
+    {t:'Begin another life', fn:()=>{ NC.clearSave(); NC.ui.toMenu(); }}, {t:'Copy this epitaph', fn:()=>NC.ui.copyEpitaph(st)}].filter(Boolean)};
 };

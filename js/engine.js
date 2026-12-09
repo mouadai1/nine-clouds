@@ -72,7 +72,7 @@ NC.newLife = function(o){
   const fam = NC.FAMILIES.find(f => f.id === o.fam);
   const L = fam.clan && o.line === 'branch' ? 1 : 0;
   const M = {};   // the omen no longer shifts the odds; it is read from the result
-  const st = {v:3, seed: ((Date.now() ^ (Math.random()*1e9)) >>> 0)};
+  const st = {v:4, seed: ((Date.now() ^ (Math.random()*1e9)) >>> 0)};
   NC.cur = st;
   st.birth = bp.id; st.fam = fam.id; st.line = fam.clan ? (L ? 'branch' : 'main') : null;
   st.place = bp.locale;
@@ -182,6 +182,7 @@ NC.newLife = function(o){
   st.omen = NC.readOmen(st);
   NC.note(st, 'Born in ' + bp.name + ', ' + fam.name.toLowerCase() + (st.line ? ' (' + st.line + ')' : '') + '.');
   if(st.adopted) st.queue.push({at: NC.ri(2,4)*12 + NC.ri(0,11), ev:'ev_adopt_1'});
+  if(NC.worldInit) NC.worldInit(st);
   return st;
 };
 
@@ -254,6 +255,8 @@ NC.power = function(st){
   p *= 1 + st.spiritMastery/100*0.12 + (st.spirit2 && st.spirit2.known ? 0.12 : 0);
   if(st.blood) p *= 1.08 + 0.06*st.blood.strength;
   if(st.injury > 0) p *= Math.max(0.45, 1 - st.injury*0.07);
+  if(st.status && st.status.crippled) p *= 0.35;
+  p *= 1 + (st.soul||0)/400;
   return Math.round(p);
 };
 NC.maxHp = st => Math.round(40 + st.attrs.con*3 + st.attrs.end*2 + NC.tier(st.realm,st.layer)*5 + (st.realm>=2?40:0) + (st.realm>=3?80:0));
@@ -555,6 +558,7 @@ NC.onMonth = function(st){
   }
   if(NC.chance(0.3)) NC.rumor(st, NC.pick(NC.RUMORS));
   if(st.silver >= 1000) NC.deed(st,'rich');
+  if(NC.worldMonth) NC.worldMonth(st);
 };
 NC.onBirthday = function(st){
   for(const p of st.people.concat(st.family)){
@@ -572,6 +576,7 @@ NC.onBirthday = function(st){
   } else if(NC.lifespan(st) - st.age === 5) st.queue.push({at:NC.mIdx(st), ev:'lifespan_warning'});
 };
 NC.kill = function(st, cause){
+  if(NC.preventDeath && NC.preventDeath(st, cause)) return;
   st.dead = true; st.cause = cause;
   if(st.realm <= 1 && st.layer <= 1) NC.deed(st,'never_broke');
 };
@@ -589,13 +594,13 @@ NC.store = {
 NC.saveGame = (st, scene) => NC.store.set(NC.SAVE_KEY, JSON.stringify({st, scene:scene||null}));
 NC.loadGame = function(){
   const raw = NC.store.get(NC.SAVE_KEY); if(!raw) return null;
-  try { const o = JSON.parse(raw); return (o && o.st && o.st.v === 3) ? o : null; } catch(e){ return null; }
+  try { const o = JSON.parse(raw); if(!o || !o.st || (o.st.v !== 3 && o.st.v !== 4)) return null; if(NC.worldInit) NC.worldInit(o.st); o.st.v = 4; return o; } catch(e){ return null; }
 };
 NC.clearSave = () => NC.store.del(NC.SAVE_KEY);
 NC.exportCode = (st, scene) => 'NC3:' + btoa(unescape(encodeURIComponent(JSON.stringify({st, scene}))));
 NC.importCode = function(code){
   try { code = code.trim(); if(!code.startsWith('NC3:')) return null;
-    const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); return (o && o.st && o.st.v === 3) ? o : null;
+    const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if(!o || !o.st || (o.st.v !== 3 && o.st.v !== 4)) return null; if(NC.worldInit) NC.worldInit(o.st); o.st.v = 4; return o;
   } catch(e){ return null; }
 };
 NC.lives = () => { try { return JSON.parse(NC.store.get(NC.LIVES_KEY) || '[]'); } catch(e){ return []; } };
@@ -608,7 +613,7 @@ NC.recordLife = function(st){
     peak:NC.realmName(st.realm, st.layer), cause:st.cause, deeds:st.deeds.slice(),
     latent:NC.latentOf(st).name, flaw:NC.flawOf(st).name, potential:st.hidden.potential,
     physique:NC.physOf(st).n, blood: st.blood ? NC.BLOOD_STRENGTH[st.blood.strength] + ' ' + NC.BLOOD_SPIRITS[st.blood.id].n : null,
-    adopted: st.adopted ? st.adopted.line : null, when:new Date().toISOString().slice(0,10)
+    adopted: st.adopted ? st.adopted.line : null, karma: st.karma, kills: st.kills, title: NC.title ? NC.title(st) : null, reinc: st.reinc ? st.reinc.count : 0, when:new Date().toISOString().slice(0,10)
   });
   if(L.length > 60) L.length = 60;
   NC.store.set(NC.LIVES_KEY, JSON.stringify(L));
