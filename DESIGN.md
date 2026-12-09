@@ -52,3 +52,12 @@ Simulator: `node sim.js <repo> <lives> careful|random` (kept outside the repo).
 - **Inheritance trails.** Mount Sword, the Ancient Cauldron, a demonic tomb, plus forged maps that lead to ambushes.
 - **Only death ends a life.** A life-preserving jade breaks in its place once. With New Body Reincarnation, or a strong enough soul (Surplus Souls) at high realm, your soul is reborn: you remember, keep part of your soul, Dao and manuals, and may wake with a second spirit (canon: fused soul).
 - **Canon world.** Other sects (Hao Yue, Wan Shou, Ice and Snow Mountain Village, Luo Xia), the Celestial Academy's three categories, the Holy Courtyard, the Imperial City's Auction Square (purity stones), Prisoner Arena and slave exchange, the Duan Ren Border war against Mo Yue (soldier → officer → Marquis with a fief), the Death Game and the Great Competition for a seat among the eight high officials, and the fall of Yun Hai.
+
+## v5 — Age, advancement and the power structure
+
+- **Circles of the world:** your town, then the sects, then Xue Yue, then beyond. Each opens with a short scene when your strength, your travels or your affiliations bring you there.
+- **Realms:** every name is common knowledge from the start. What a realm means (strength, lifespan) stays ??? until you witness it in a fight, at a sect, or through inherited memories. Canon anchors: Xuan Qi is already very strong in Xue Yue and Mo Yue; nobody knows whether Tian Qi exists there; a Zun Qi can crush a mountain with a fist.
+- **Your generation:** your realm is compared with a typical cultivator of your age, from "left behind" to "a monster of your generation". Canon anchors: 15–16-year-olds at Qi 6–7 in Yun Hai; Nan Gong Ling became Patriarch at forty.
+- **Hard age gates (INTERP, the novel gives no numbers):** sect entrance by 21, the Academy by 24, the Death Game and Great Competition by 30, the sect ranking by 35. No exceptions.
+- **The Power tab:** a map of the circles (where you are, how far your reach extends), your rank in each circle, the realm ladder, a tree of who rules whom, and the doors of your youth.
+- Time passes at the same pace for your whole life.

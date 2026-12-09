@@ -15,6 +15,7 @@ NC.worldInit = function(st){
   st.soul = st.soul || 0; st.purity = st.purity || 0; st.clues = st.clues || {};
   st.affil = st.affil || {academy:null, courtyard:false, army:null};
   st.reinc = st.reinc || {count:0, prev:null};
+  st.seen = st.seen || 2; st.circles = st.circles || ['town'];
   ['life_jade','antidote','marrow_pill','xuan_pill'].forEach(k => st.items[k] = st.items[k] || 0);
   return st;
 };
@@ -175,6 +176,7 @@ NC.worldMonth = function(st){
     if(NC.hasFx(st,'purity') && NC.chance(0.25)){ s.poison = null; NC.note(st,'The Purity Technique burned the poison out.'); NC.deed(st,'survived_poison'); return; }
     if(s.poison && s.poison.months <= 0) NC.kill(st, 'Poisoned by ' + s.poison.by + '. The cure never came.');
   }
+  if(NC.structCheck) NC.structCheck(st);
   if(st.affil.army && st.affil.army.fief) st.silver += 25 * st.affil.army.fief;
   if(st.affil.courtyard && st.month % 2 === 0) st.items.qi_pill++;
   if(st.place === 'imperial' && st.flags.stoneIncome) st.purity += 1;
@@ -285,7 +287,7 @@ NC.SC.trail = (st, d) => {
 NC.SC.demon_tomb_in = st => ({title:'The Tomb', body:[P('Inside, the dark speaks. It knows your name. It knows the names of everyone you have ever wanted dead, and it offers to make them so.'),
   SAID('"A body is a coat," it says. "I will teach you to change coats. All you must do is stop caring about the person wearing the old one."')],
  choices:[
-  {t:'Accept the teaching', risk:true, hint:'Demonic · your conscience pays', fn:()=>{ NC.karma(st, -20); NC.seed(st,'demonic'); const r = NC.learnTech(st, 'new_body', 1); st.clues.demon_tomb = 9; NC.deed(st,'inheritance'); st.soul += 10; NC.note(st,'Accepted a demonic inheritance at '+st.age+'.');
+  {t:'Accept the teaching', risk:true, hint:'Demonic · your conscience pays', fn:()=>{ NC.karma(st, -20); NC.seed(st,'demonic'); const r = NC.learnTech(st, 'new_body', 1); st.clues.demon_tomb = 9; NC.deed(st,'inheritance'); st.soul += 10; NC.witness(st, 5, 'memory'); NC.note(st,'Accepted a demonic inheritance at '+st.age+'.');
     NC.show('Inheritance', [P('It pours into you like cold water into a cracked jar.')].concat(NC.learnMsg(st,'new_body',r))); }},
   {t:'Refuse, and resist it', hint:'Resilience · soul', fn:()=>{ st.clues.demon_tomb = 9; if(st.attrs.res + st.soul/8 + (st.hidden.latent==='quiet_soul'?5:0) + NC.ri(0,8) >= 18){ NC.karma(st, 12); st.soul += 15; NC.deed(st,'inheritance'); NC.show('Refused', [P('You hold on to yourself while it pulls, for an hour, for a day. When it lets go, your soul is harder than it was.'), SYS('Soul strength rises greatly. Alignment rises.','boon')]); } else { st.injury += 4; NC.karma(st, -5); NC.show('Torn', [P('It does not take no for an answer. You crawl out of the tomb with blood in your ears.'), SYS('Injury +4.','warn')]); } }}]});
 NC.AFTER.trail_win = function(st, res, ctx){

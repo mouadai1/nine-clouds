@@ -191,7 +191,7 @@ NC.milestone = function(st){
     st.flags.meetingYear = y; return {id:'meeting'};
   }
   // Yun Hai recruitment, every spring
-  if(!st.sect && !st.status.slave && st.month >= 3 && st.month <= 7 && st.age >= 14 && (st.age <= 21 || (st.flags.yunhaiFallen && st.age <= 35 && !st.flags.reSect)) && st.flags.recruitYear !== y){ if(st.age > 21) st.flags.reSect = true;
+  if(!st.sect && !st.status.slave && st.month >= 3 && st.month <= 7 && st.age >= 14 && NC.gateOpen(st,'sect') && st.flags.recruitYear !== y){
     st.flags.recruitYear = y; return {id:'recruit'};
   }
   // sect promotions: outer → inner → elite (Elite Disciple Exam, CANON) → core
@@ -203,11 +203,11 @@ NC.milestone = function(st){
     }
   }
   // Celestial Academy — the end of the known world (ch. 99)
-  if(!st.flags.celestial && !st.status.slave && st.age <= 24 && st.realm >= 2 && st.layer >= 2 && (st.rep >= 18 || Object.values(st.energies).some(e => e.intent >= 1) || (st.sect && st.sect.rankNo && st.sect.rankNo <= 8))){
+  if(!st.flags.celestial && !st.status.slave && NC.gateOpen(st,'academy') && st.realm >= 2 && st.layer >= 2 && (st.rep >= 18 || Object.values(st.energies).some(e => e.intent >= 1) || (st.sect && st.sect.rankNo && st.sect.rankNo <= 8))){
     st.flags.celestial = true; NC.deed(st,'celestial'); return {id:'academy_join'};
   }
   // Death Game → Great Competition of Xue Yue (canon)
-  if(!st.flags.deathGame && !st.status.slave && st.year >= 6 && st.age <= 30 && st.realm >= 2 && st.layer >= 3){ st.flags.deathGame = true; return {id:'death_game'}; }
+  if(!st.flags.deathGame && !st.status.slave && st.year >= 6 && NC.gateOpen(st,'deathgame') && st.realm >= 2 && st.layer >= 3){ st.flags.deathGame = true; return {id:'death_game'}; }
   // the fall of Yun Hai (canon world event)
   if(st.sect && st.sect.id === 'yunhai' && !st.flags.yunhaiFallen && st.year >= 9 && NC.chance(0.25)) return {id:'yunhai_fall'};
   return null;
@@ -320,8 +320,8 @@ NC.SC.m_sect = st => {
   const ch = NC.MISSIONS.filter(m => !m.minRealm || NC.tier(st.realm,st.layer) >= NC.tier(m.minRealm,m.minLayer)).map(m => ({
     t:m.n, cost:m.months + (m.months>1?' months':' month'), risk: m.risk >= .3, hint:'+' + m.contrib[0] + '–' + m.contrib[1] + ' contribution', fn:()=>NC.act.mission(st, m.id)}));
   ch.push({t:'The Star Pavilion', hint:'Borrow manuals for contribution', fn:()=>NC.go('pavilion')});
-  const rkWait = (st.flags.rankAt !== undefined && NC.mIdx(st) - st.flags.rankAt < 4) || st.age > 35;
-  ch.push({t:'Challenge for the disciple ranking', risk:true, off: rkWait, hint: rkWait ? (st.age > 35 ? 'The ranking is for young disciples' : 'Challenges are spaced four months apart') : (s.rankNo ? 'Climb from #' + s.rankNo : 'Enter at #100'), fn:()=>NC.act.rankChallenge(st)});
+  const rkWait = (st.flags.rankAt !== undefined && NC.mIdx(st) - st.flags.rankAt < 4) || !NC.gateOpen(st,'ranking');
+  ch.push({t:'Challenge for the disciple ranking', risk:true, off: rkWait, hint: rkWait ? (!NC.gateOpen(st,'ranking') ? 'The ranking is for young disciples' : 'Challenges are spaced four months apart') : (s.rankNo ? 'Climb from #' + s.rankNo : 'Enter at #100'), fn:()=>NC.act.rankChallenge(st)});
   ch.push({t:'Ask an elder to measure your talent', off: st.talentKnown, hint: st.talentKnown ? 'Already measured' : '10 contribution', fn:()=>NC.act.measure(st, 0, 10)});
   ch.push(back);
   return {title:NC.SECTS[st.sect.id].n, body, choices:ch};
@@ -1059,7 +1059,7 @@ NC.AFTER.recruit = function(st, res){
   const ok = score >= S.bar;
   const body = [P('The stone reads you: <b>' + T.n + '</b> talent.'), P(res.outcome==='win' ? 'You beat the examining disciple, which happens less than the crowd expects.' : 'You do not beat the examining disciple. Most people do not.')];
   if(ok){
-    st.sect = {id:st._sectTry || 'yunhai', rank:'outer', contrib:0, rankNo:null}; st.place = S.place; st.rep += 2; NC.deed(st,'yunhai');
+    st.sect = {id:st._sectTry || 'yunhai', rank:'outer', contrib:0, rankNo:null}; st.place = S.place; st.rep += 2; NC.deed(st,'yunhai'); NC.witness(st, 3, 'sect');
     st.items.qi_pill += 2; NC.note(st, 'Entered the ' + S.n + ' as an outer disciple at ' + st.age + '.');
     body.push(P('An examiner writes your name on a different list from the others. A steward hands you grey robes and a token.'), SYS('<b>Accepted into the ' + S.n + ' as an outer disciple.</b> Faster cultivation, a pill stipend, missions, the pavilion, and the ranking.','boon'));
   } else {

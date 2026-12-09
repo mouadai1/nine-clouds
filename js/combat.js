@@ -26,6 +26,7 @@ NC.startFight = function(st, foe, ctx){
   foe.hp = foe.maxHp;
   foe.power = foe.power || NC.tierPower(NC.tier(foe.realm,foe.layer), foe.realm) * (foe.mult || 1);
   foe.style = foe.style || {press:4, gather:2, guard:2};
+  if(NC.witness && foe.realm) NC.witness(st, foe.realm, 'fight');
   st.fight = {
     foe, ctx, round:0, hp:hpNow, maxHp, qi:qiMax, qiMax,
     charged:false, intent:null, shown:null, log:[], over:null, bloodUsed:false, echoUsed:false
